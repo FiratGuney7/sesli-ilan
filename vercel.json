@@ -1,0 +1,16 @@
+{
+  "redirects": [
+    { "source": "/", "destination": "/karsilastirma/", "permanent": false },
+    { "source": "/index.html", "destination": "/karsilastirma/", "permanent": false }
+  ],
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        { "key": "X-Robots-Tag", "value": "noindex, nofollow" },
+        { "key": "Cache-Control", "value": "private, no-store" },
+        { "key": "Referrer-Policy", "value": "no-referrer" }
+      ]
+    }
+  ]
+}

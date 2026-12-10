@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sesli ilan</title>
+<!-- Ana ekran (Bayram, 4 Ara 2026). Manifestte start_url yok: simge sayfanin kendi adresiyle (erisim koduyla) acilir. -->
+<meta name="theme-color" content="#133461">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="TEKCE İlan">
+<link rel="apple-touch-icon" href="static/ikon-180.png">
+<link rel="manifest" href="static/manifest.json">
+<style>
+:root{--bg:#f6f7f9;--fg:#133461;--kart:#fff;--kirmizi:#da0021;--yesil:#1a7f4b;--gri:#6b7685}
+@media (prefers-color-scheme:dark){:root{--bg:#0e1a2c;--fg:#e8eef7;--kart:#16263f;--gri:#9aa7ba}}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.4 -apple-system,system-ui,sans-serif;background:var(--bg);color:var(--fg);padding:0 16px 40px}
+h1{font-size:20px;margin:16px 0 8px}
+h2{font-size:16px;margin:16px 0 6px}
+.kart{background:var(--kart);border-radius:12px;padding:12px;margin:10px 0}
+button,select,input,textarea{font:inherit;color:inherit}
+button{background:var(--fg);color:var(--bg);border:0;border-radius:10px;padding:12px 16px;margin:4px 4px 4px 0;min-height:44px}
+button.ikincil{background:transparent;color:var(--fg);border:1px solid var(--gri)}
+button.kayit{background:var(--kirmizi);color:#fff}
+button:disabled{opacity:.4}
+select,input[type=text],textarea{width:100%;padding:10px;border:1px solid var(--gri);border-radius:10px;background:var(--kart)}
+video{width:100%;border-radius:12px;background:#000;max-height:40vh}
+#flas{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .25s}
+#uyari{display:none;background:var(--kirmizi);color:#fff;padding:10px 12px;border-radius:10px;margin:10px 0;font-weight:600}
+#bagli{color:var(--gri);font-size:13px}
+.sayac{font-size:22px;font-weight:700}
+.sayac.eksik{color:var(--kirmizi)}.sayac.tamam{color:var(--yesil)}
+.alan{display:flex;justify-content:space-between;border-bottom:1px solid rgba(128,128,128,.25);padding:4px 0;font-size:14px}
+.alan span:first-child{color:var(--gri)}
+.oz{display:inline-block;margin:3px 3px 3px 0}
+#adimlar{display:flex;gap:4px;margin:10px 0 0;overflow-x:auto}
+#adimlar button{flex:1 1 0;min-height:40px;margin:0;padding:6px 4px;font-size:13px;background:transparent;color:var(--fg);border:1px solid var(--gri);border-radius:10px;white-space:nowrap}
+#adimlar button.simdi{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+#adimlar button .im{font-weight:700;margin-left:3px}#adimlar button .im.eksik{color:var(--kirmizi)}#adimlar button.simdi .im.eksik{color:#ff8a8a}
+#adimlar button .im.tamam{color:var(--yesil)}#adimlar button:disabled{opacity:.55}
+#adim-alt{display:flex;gap:8px}#adim-alt button{flex:1}
+.oz-grup{margin:12px 0 4px;padding-top:8px;border-top:1px solid rgba(128,128,128,.25)}
+.oz-grup:first-child{border-top:0;padding-top:0}
+.oz-grup-bas{display:flex;justify-content:space-between;align-items:baseline;font-weight:700;margin-bottom:4px}
+.oz-grup-bas .sayi{font-weight:600;font-size:13px}.oz-grup.eksik .sayi{color:var(--kirmizi)}.oz-grup.tamam .sayi{color:var(--yesil)}
+.oz label{display:inline-block;border:1px solid var(--gri);border-radius:16px;padding:6px 12px}
+.oz input{display:none}.oz input:checked+label{background:var(--fg);color:var(--bg)}
+.gizli{display:none!important}
+p.par{margin:8px 0}
+.satir{display:flex;gap:6px;align-items:center}
+.satir input,.satir select{flex:1;min-width:0}
+.satir select.para{flex:0 0 92px}
+button.mik{flex:0 0 46px;width:46px;height:46px;min-height:46px;padding:0;margin:0;border-radius:50%;background:transparent;color:var(--fg);border:1px solid var(--gri);display:inline-flex;align-items:center;justify-content:center}
+button.mik svg{width:22px;height:22px}
+button.mik.kayitta{background:var(--kirmizi);color:#fff;border-color:var(--kirmizi);animation:nabiz 1s infinite}
+button.mik.bekliyor svg{display:none}
+button.mik.bekliyor::after,.donen{content:"";display:inline-block;width:20px;height:20px;border:3px solid rgba(128,128,128,.35);border-top-color:currentColor;border-radius:50%;animation:don .8s linear infinite}
+@keyframes don{to{transform:rotate(360deg)}}
+@keyframes nabiz{50%{opacity:.6}}
+.soru{margin:10px 0}
+.soru-ad{font-size:14px;margin-bottom:4px}
+.soru-ad .isaret{margin-left:6px;font-weight:700}
+.soru.eksik .isaret{color:var(--kirmizi)}.soru.tamam .isaret{color:var(--yesil)}
+.kucuk{color:var(--gri);font-size:13px;min-height:18px}
+.kucuk.iyi,.kucuk.kotu{display:inline-block;color:#fff;font-weight:600;padding:4px 10px;border-radius:8px;margin-top:6px}
+.kucuk.iyi{background:var(--yesil)}.kucuk.kotu{background:var(--kirmizi)}
+.dil{display:flex;gap:6px;justify-content:flex-end;margin-top:12px}
+.dil button{min-height:36px;padding:6px 12px;margin:0;background:transparent;color:var(--fg);border:1px solid var(--gri)}
+.dil button.secili{background:var(--fg);color:var(--bg)}
+.foto-uyari{color:#b35c00;font-weight:600}
+@media (prefers-color-scheme:dark){.foto-uyari{color:#ffb347}}
+#bildirim{position:fixed;left:16px;right:16px;top:calc(12px + env(safe-area-inset-top));z-index:20;color:#fff;font-weight:700;padding:14px 16px;border-radius:12px;box-shadow:0 4px 16px rgba(0,0,0,.25);opacity:0;transform:translateY(-12px);pointer-events:none;transition:opacity .25s,transform .25s}
+#bildirim.iyi{background:var(--yesil)}#bildirim.kotu{background:var(--kirmizi)}
+#bildirim.goster{opacity:1;transform:none;pointer-events:auto}
+#isleniyor{position:fixed;inset:0;background:rgba(14,26,44,.55);display:flex;align-items:center;justify-content:center;z-index:10;padding:24px}
+#isleniyor .kutu{background:var(--kart);color:var(--fg);border-radius:14px;padding:22px 20px;max-width:340px;width:100%;text-align:center}
+#isleniyor .donen{width:42px;height:42px;border-width:4px;color:var(--fg)}
+#isleniyor-metin{margin-top:14px;font-weight:600}
+#isleniyor-cubuk{height:6px;border-radius:3px;background:rgba(128,128,128,.25);margin-top:12px;overflow:hidden}
+#isleniyor-cubuk div{height:100%;width:0;background:var(--yesil);transition:width .4s}
+</style>
+</head>
+<body>
+<div class="dil"><button id="b-dil-tr" type="button">Türkçe</button><button id="b-dil-en" type="button">English</button></div>
+<h1 data-en="Voice listing">Sesli ilan</h1>
+<div id="flas"></div>
+<div id="bildirim" role="status" aria-live="polite"></div>
+<div id="isleniyor" class="gizli" role="status" aria-live="polite"><div class="kutu"><span class="donen"></span>
+  <div id="isleniyor-metin"></div><div id="isleniyor-cubuk" class="gizli"><div></div></div></div></div>
+<div id="uyari" role="alert"></div>
+<div id="izin-kart" class="kart gizli" role="alert" style="border:2px solid var(--kirmizi)">
+  <strong id="izin-baslik"></strong><ol id="izin-adim" style="margin:8px 0;padding-left:20px;font-size:14px"></ol>
+  <button id="b-izin" type="button" data-en="Try again">Tekrar dene</button></div>
+<div id="bagli"></div>
+<nav id="adimlar" class="gizli" aria-label="Adımlar" data-en-aria="Steps"></nav>
+
+<section id="k-devam" class="kart gizli">
+  <h2 data-en="Unfinished visit">Yarım kalan gezi</h2>
+  <div id="devam-bilgi" style="font-size:14px"></div>
+  <button id="b-devam" data-en="Continue where you left off">Kaldığı yerden devam et</button><button id="b-yeni" class="ikincil" data-en="New visit">Yeni gezi</button>
+</section>
+
+<section id="e-baslangic" class="kart">
+  <h2 data-en="Property type">Mülk türü</h2>
+  <select id="tur">
+    <option value="Daire" data-en="Apartment">Daire</option><option value="Villa" data-en="Villa">Villa</option><option value="Arsa" data-en="Land">Arsa</option><option value="Dükkan" data-en="Shop">Dükkan</option><option value="Penthouse" data-en="Penthouse">Penthouse</option><option value="Müstakil Ev" data-en="Detached house">Müstakil Ev</option>
+  </select>
+  <p><button id="b-basla" data-en="Start">Başla</button></p>
+  <p class="gri" style="color:var(--gri);font-size:14px" data-en="Camera, microphone and location permission will be asked. Hold the phone however is comfortable; upright is fine. Talk while you walk around: the voice recording runs until Finish.">Kamera, mikrofon ve konum izni istenir. Telefonu nasıl rahatsa öyle tutun, dikey de olur. Gezerken konuşun: ses kaydı Bitir'e kadar sürer.</p>
+  <div id="ana-ekran" class="gizli" style="border-top:1px solid var(--gri);padding-top:10px;font-size:14px">
+    <strong data-en="Add it to your home screen">Ana ekrana ekleyin</strong><div id="ana-ekran-metin" style="margin:4px 0"></div>
+    <button id="b-ana-ekran" class="gizli" type="button" data-en="Add to home screen">Ana ekrana ekle</button><button id="b-ana-ekran-gec" class="ikincil" type="button" data-en="Not now">Şimdi değil</button></div>
+</section>
+
+<section id="e-kayit" class="gizli">
+  <video id="onizleme" playsinline muted></video>
+  <div class="kart">
+    <div><span data-en="Photos:">Fotoğraf:</span> <span id="sayac" class="sayac">0 / 0</span></div>
+    <div id="konum-durum" style="color:var(--gri);font-size:13px" data-en="Getting location...">Konum alınıyor...</div>
+    <div id="kayit-durum" style="color:var(--gri);font-size:13px"></div>
+    <button id="b-foto" data-en="Take photo">Fotoğraf çek</button>
+    <button id="b-video" class="ikincil" data-en="Start video">Video başlat</button>
+    <button id="b-bitir" class="kayit" data-en="Finish">Bitir</button>
+    <button id="b-kesinti" class="kayit gizli" data-en="Back to the camera and continue">Kameraya dön ve devam et</button>
+    <button id="b-yenile" class="ikincil" data-en="Refresh if the camera went dark">Kamera karardıysa yenile</button>
+  </div>
+  <div class="kart"><h2 data-en="Captured details">Yakalanan bilgiler</h2><div id="alanlar"></div>
+    <h2 data-en="Address">Adres</h2>
+    <div class="satir"><input type="text" id="adres-girdi" placeholder="Konum alınınca adres burada çıkar" data-en-ph="The address appears here once the location is found" enterkeyhint="done">
+      <button id="b-adres-ses" class="mik" aria-label="Adresi sesle düzelt" data-en-aria="Correct the address by voice"></button></div>
+    <div id="adres-durum" class="kucuk" data-en="Not written into the listing; it only goes to the Note For Agent.">İlana yazılmaz; yalnız Note For Agent'a gider.</div></div>
+</section>
+
+<section id="e-bilgiler" class="gizli">
+  <div class="kart" id="k-sorular"><h2 data-en="Missing details">Eksik bilgiler</h2>
+    <button id="b-konum" class="ikincil gizli" data-en="Get location from the phone">Konumu telefondan al</button><div id="sorular"></div></div>
+  <div class="kart"><h2 data-en="Captured details">Yakalanan bilgiler</h2><div id="alanlar2"></div></div>
+</section>
+
+<section id="e-ozellik" class="gizli">
+  <div class="kart"><h2 data-en="Property Features">Emlak Özellikleri</h2>
+    <div id="oz-ozet" class="kucuk"></div><div id="ozellikler"></div>
+    <div id="oz-durum" class="kucuk"></div></div>
+</section>
+
+<section id="e-not" class="gizli">
+  <div class="kart"><h2 data-en="Note For Agent (the customer does not see it)">Note For Agent (müşteri görmez)</h2>
+    <div class="satir" style="align-items:flex-start">
+      <textarea id="ic-metin" rows="4" placeholder="Mülk sahibi, anahtar, komisyon..." data-en-ph="Owner, keys, commission..."></textarea>
+      <button id="b-ic-ses" class="mik" aria-label="Sesle söyle" data-en-aria="Say it"></button></div>
+    <div id="ic-durum" class="kucuk" data-en="You can correct the address on the first line here.">İlk satırdaki adresi burada düzeltebilirsiniz.</div></div>
+</section>
+
+<section id="e-taslak" class="gizli">
+  <div class="kart" id="taslak-govde"></div>
+  <div class="kart"><h2 data-en="Correction">Düzeltme</h2>
+    <div class="satir"><span style="flex:1" data-en="Just say what you want to correct in the listing!">İlanda düzeltmek istediğin yerleri söylemen yeterli!</span>
+      <button id="b-duz-ses" class="mik" aria-label="Düzeltmeyi sesle söyle" data-en-aria="Say the correction"></button></div>
+    <div id="duz-durum" class="kucuk"></div></div>
+  <div class="kart"><button id="b-gonder" data-en="Send">Gönder</button><div id="gonder-sonuc"></div>
+    <button id="b-yeniden-yaz" class="ikincil gizli" data-en="Rewrite the listing text">İlan metnini yeniden yaz</button>
+      <button id="b-foto-ekle" class="ikincil gizli" data-en="Back to the visit, add photos">Geziye dön, fotoğraf ekle</button></div>
+</section>
+<div id="adim-alt" class="gizli"><button id="b-geri" class="ikincil" data-en="Back">Geri</button><button id="b-ileri" data-en="Next">İleri</button></div>
+<script src="mock/mock-api.js"></script>
+<script src="static/app.js?v=1796646640"></script>
+</body>
+</html>

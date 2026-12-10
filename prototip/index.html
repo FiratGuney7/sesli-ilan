@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="tr" data-tasarim="a">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sesli ilan</title>
+<!-- PROTOTIP: mock/ kopyasindan turetildi; orijinal ve mock dokunulmadi. Uc tasarim (A, B, C) ust arac cubugundan degisir. -->
+<meta name="theme-color" content="#133461">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="TEKCE İlan">
+<link rel="apple-touch-icon" href="static/ikon-180.png">
+<link rel="manifest" href="static/manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="tasarim/ortak.css?v=43">
+<link rel="stylesheet" href="tasarim/a.css?v=43">
+<link rel="stylesheet" href="tasarim/b.css?v=43">
+<link rel="stylesheet" href="tasarim/c.css?v=43">
+<link rel="stylesheet" href="tasarim/partner.css?v=43">
+</head>
+<body>
+<div id="telefon"><div id="uygulama">
+
+<header class="ust-serit">
+  <span class="logo" aria-label="TEKCE"></span>
+  <h1 data-en="Voice listing">Sesli ilan</h1>
+  <div class="dil"><button id="b-dil-tr" type="button">TR</button><button id="b-dil-en" type="button">EN</button></div>
+</header>
+
+<div id="flas"></div>
+<div id="bildirim" role="status" aria-live="polite"></div>
+<div id="isleniyor" class="gizli" role="status" aria-live="polite"><div class="kutu"><span class="donen"></span>
+  <div id="isleniyor-metin"></div><div id="isleniyor-cubuk" class="gizli"><div></div></div></div></div>
+<div id="dinle" class="gizli" role="status" aria-live="polite">
+  <div class="dalga"><i></i><i></i><i></i><i></i><i></i></div>
+  <div class="dinle-metin"><strong id="dinle-baslik"></strong><span id="dinle-sure">0:00</span></div>
+  <button id="b-dinle-bitti" type="button" data-en="Done">Bitti</button>
+</div>
+<div id="onay" class="gizli" role="dialog" aria-modal="true" aria-labelledby="onay-baslik"><div class="sayfa">
+  <h2 id="onay-baslik"></h2><div id="onay-metin"></div>
+  <div class="onay-dugmeler"><button id="b-onay-hayir" class="ikincil" type="button"></button><button id="b-onay-evet" type="button"></button></div>
+</div></div>
+
+<div id="sayfa">
+<div id="uyari" role="alert"></div>
+<div id="izin-kart" class="kart gizli" role="alert">
+  <strong id="izin-baslik"></strong><ol id="izin-adim"></ol>
+  <button id="b-izin" type="button" data-en="Try again">Tekrar dene</button></div>
+<div id="bagli"></div>
+<nav id="adimlar" class="gizli" aria-label="Adımlar" data-en-aria="Steps"></nav>
+<div id="hazirlik" class="gizli"></div>
+
+<section id="k-devam" class="kart gizli">
+  <h2 data-en="Unfinished visit">Yarım kalan gezi</h2>
+  <div id="devam-bilgi"></div>
+  <div class="dugme-satir"><button id="b-devam" data-en="Continue where you left off">Kaldığı yerden devam et</button><button id="b-yeni" class="ikincil" data-en="New visit">Yeni gezi</button></div>
+</section>
+
+<section id="e-baslangic">
+  <div class="b-yalniz b-giris-bas">
+    <p class="b-ust-yazi" data-en="New listing">Yeni ilan</p>
+    <h1 data-en="Walk, talk, take photos. We write the listing.">Gezin, konuşun, çekin. İlanı biz yazarız.</h1>
+  </div>
+  <div class="kart giris">
+    <h2 data-en="What are you listing?">Hangi mülkü geziyorsunuz?</h2>
+    <select id="tur" class="gizli" aria-hidden="true" tabindex="-1">
+      <option value="Daire" data-en="Apartment">Daire</option><option value="Villa" data-en="Villa">Villa</option><option value="Arsa" data-en="Land">Arsa</option><option value="Dükkan" data-en="Shop">Dükkan</option><option value="Penthouse" data-en="Penthouse">Penthouse</option><option value="Müstakil Ev" data-en="Detached house">Müstakil Ev</option>
+    </select>
+    <div id="tur-kutular" role="radiogroup" aria-label="Mülk türü" data-en-aria="Property type"></div>
+    <ol class="nasil">
+      <li><b data-en="Walk and talk.">Gezin ve konuşun.</b> <span data-en="The voice recording runs until Finish; say the price, rooms and floor out loud.">Ses kaydı Bitir'e kadar sürer; fiyatı, odaları, katı sesli söyleyin.</span></li>
+      <li><b data-en="Take photos.">Fotoğraf çekin.</b> <span data-en="At least 5 are required, 20 are recommended. Upright is fine.">En az 5 gerekli, 20 önerilir. Dikey de olur.</span></li>
+      <li><b data-en="Check and send.">Kontrol edip gönderin.</b> <span data-en="The listing text is written for you.">İlan metni sizin için yazılır.</span></li>
+    </ol>
+    <button id="b-basla" class="ana" data-en="Start the visit">Geziyi başlat</button>
+    <p class="kucuk izin-not" data-en="Camera, microphone and location permission will be asked once.">Kamera, mikrofon ve konum izni bir kez istenir.</p>
+  </div>
+  <div id="ana-ekran" class="kart ikincil-kart gizli">
+    <strong data-en="Add it to your home screen">Ana ekrana ekleyin</strong><div id="ana-ekran-metin"></div>
+    <div class="dugme-satir"><button id="b-ana-ekran" class="gizli" type="button" data-en="Add to home screen">Ana ekrana ekle</button><button id="b-ana-ekran-gec" class="metin-dugme" type="button" data-en="Not now">Şimdi değil</button></div></div>
+</section>
+
+<section id="e-kayit" class="gizli">
+  <div class="vizor">
+    <video id="onizleme" playsinline muted></video>
+    <div class="hud ust">
+      <span id="kayit-sure" class="rozet kayit-rozet">● 0:00</span>
+      <span class="rozet foto-rozet"><span class="ikon-k" data-ikon="kamera"></span><span id="sayac" class="sayac">0 / 0</span></span>
+      <span id="konum-durum" class="rozet konum-rozet" data-en="Getting location...">Konum alınıyor...</span>
+    </div>
+    <img id="son-foto" class="gizli" alt="">
+    <button id="b-kesinti" class="kayit gizli" data-en="Back to the camera and continue">Kameraya dön ve devam et</button>
+  </div>
+  <div id="canli-eksik" class="gizli"></div>
+  <div class="kontroller">
+    <button id="b-video" class="ikincil yan"><span class="ikon-k" data-ikon="video"></span><span class="etk" data-en="Start video">Video başlat</span></button>
+    <button id="b-foto" class="deklansor" aria-label="Fotoğraf çek" data-en-aria="Take photo"><span class="ikon-k" data-ikon="kamera"></span><span class="etk" data-en="Take photo">Fotoğraf çek</span></button>
+    <button id="b-bitir" class="bitir yan"><span class="ikon-k" data-ikon="bitir"></span><span class="etk" data-en="Finish">Bitir</span></button>
+  </div>
+  <div class="kontrol-alt"><span id="kayit-durum"></span>
+    <button id="b-yenile" class="metin-dugme" data-en="Camera went dark? Refresh">Kamera karardı mı? Yenile</button>
+    <button id="b-cekmece" class="metin-dugme" type="button"><span class="etk" data-en="Captured details">Yakalanan bilgiler</span> <span id="yakalanan-say" class="say"></span></button></div>
+  <div id="kayit-bilgi" class="kart">
+    <h2 data-en="Captured details">Yakalanan bilgiler</h2><div id="alanlar" class="alan-izgara"></div>
+    <h2 data-en="Address (office only)">Adres (yalnız ofis görür)</h2>
+    <div class="satir"><input type="text" id="adres-girdi" placeholder="Konum alınınca adres burada çıkar" data-en-ph="The address appears here once the location is found" enterkeyhint="done">
+      <button id="b-adres-ses" class="mik" aria-label="Adresi sesle düzelt" data-en-aria="Correct the address by voice"></button></div>
+    <div id="adres-durum" class="kucuk" data-en="Never written into the listing; it only goes to the office note.">İlana yazılmaz; yalnız ofis notuna gider.</div></div>
+</section>
+
+<section id="e-bilgiler" class="gizli bolum">
+  <div class="bolum-bas" data-bolum="bilgiler"></div>
+  <div class="kart" id="k-sorular"><h2 data-en="Missing details">Eksik bilgiler</h2>
+    <p class="kucuk" data-en="Type, or press the microphone and say it. What you say replaces what is written.">Yazın ya da mikrofona basıp söyleyin. Söylediğiniz, yazılanın yerine geçer.</p>
+    <button id="b-konum" class="ikincil gizli" data-en="Get location from the phone">Konumu telefondan al</button><div id="sorular"></div></div>
+  <div class="kart"><h2 data-en="Captured details">Yakalanan bilgiler</h2><div id="alanlar2" class="alan-izgara"></div></div>
+</section>
+
+<section id="e-ozellik" class="gizli bolum">
+  <div class="bolum-bas" data-bolum="ozellik"></div>
+  <div class="kart"><h2 data-en="Property features">Emlak özellikleri</h2>
+    <div id="oz-ozet" class="kucuk"></div>
+    <div class="ara-kutu"><input type="search" id="oz-ara" placeholder="Özellik ara: havuz, deniz, asansör..." data-en-ph="Search features: pool, sea, lift..." enterkeyhint="search"></div>
+    <div id="oz-sekme" role="tablist"></div>
+    <div id="ozellikler"></div>
+    <div id="oz-durum" class="kucuk"></div></div>
+</section>
+
+<section id="e-not" class="gizli bolum">
+  <div class="bolum-bas" data-bolum="not"></div>
+  <div class="kart"><h2 data-en="Office note (the customer never sees it)">Ofis notu (müşteri görmez)</h2>
+    <label class="etiket" for="not-adres" data-en="Full address">Açık adres</label>
+    <div class="satir"><input type="text" id="not-adres" enterkeyhint="done" placeholder="Sokak, numara, daire" data-en-ph="Street, number, flat">
+      <button id="b-not-adres-ses" class="mik" aria-label="Adresi sesle söyle" data-en-aria="Say the address"></button></div>
+    <label class="etiket" for="ic-metin" data-en="Note">Not</label>
+    <div class="hizli-not">
+      <button type="button" class="cip" data-ek="Mülk sahibi: " data-ek-en="Owner: " data-en="+ Owner">+ Mülk sahibi</button>
+      <button type="button" class="cip" data-ek="Telefon: " data-ek-en="Phone: " data-en="+ Phone">+ Telefon</button>
+      <button type="button" class="cip" data-ek="Anahtar: " data-ek-en="Keys: " data-en="+ Keys">+ Anahtar</button>
+      <button type="button" class="cip" data-ek="Komisyon: " data-ek-en="Commission: " data-en="+ Commission">+ Komisyon</button></div>
+    <div class="satir" style="align-items:flex-start">
+      <textarea id="ic-metin" rows="5" placeholder="Mülk sahibi, anahtar, komisyon..." data-en-ph="Owner, keys, commission..."></textarea>
+      <button id="b-ic-ses" class="mik" aria-label="Sesle söyle" data-en-aria="Say it"></button></div>
+    <div id="ic-durum" class="kucuk" data-en="Nothing here is written into the listing.">Buradakiler ilana yazılmaz.</div></div>
+</section>
+
+<section id="e-b" class="gizli b-yalniz" aria-label="İlan" data-en-aria="Listing">
+  <div id="b-ust"></div>
+  <div id="b-aciklama"></div>
+  <div id="b-duz" class="b-duz gizli">
+    <div class="b-duz-kutu">
+      <input type="text" id="b-duz-girdi" enterkeyhint="send" placeholder="Metinde bir şeyi değiştir..." data-en-ph="Change something in the text..." aria-label="Düzeltme" data-en-aria="Correction">
+      <button id="b-duz-mik" class="mik" type="button" aria-label="Düzeltmeyi söyle" data-en-aria="Say the correction"></button>
+      <button id="b-duz-gonder" class="b-gonder-ok" type="button" aria-label="Uygula" data-en-aria="Apply"></button>
+    </div>
+    <div id="b-duz-durum" class="b-durum" data-en="e.g. “remove the playground, add furnished”">örn. “çocuk parkını çıkar, eşyalı ekle”</div>
+  </div>
+  <section id="b-not" class="b-bolum b-not">
+    <div class="b-not-bas"><span class="b-kilit"></span><div><h2 data-en="Office note">Ofis notu</h2><span data-en="Only the office sees this. It is never written into the listing.">Yalnız ofis görür; ilana asla yazılmaz.</span></div></div>
+    <label for="b-adres" data-en="Full address">Açık adres</label>
+    <div class="b-girdi"><input type="text" id="b-adres" enterkeyhint="done" placeholder="Sokak, numara, daire" data-en-ph="Street, number, flat">
+      <button id="b-adres-mik" class="mik" type="button" aria-label="Adresi söyle" data-en-aria="Say the address"></button></div>
+    <label for="b-ic" data-en="Note">Not</label>
+    <div class="b-hizli">
+      <button type="button" data-ek="Mülk sahibi: " data-ek-en="Owner: " data-en="Owner">Mülk sahibi</button>
+      <button type="button" data-ek="Telefon: " data-ek-en="Phone: " data-en="Phone">Telefon</button>
+      <button type="button" data-ek="Anahtar: " data-ek-en="Keys: " data-en="Keys">Anahtar</button>
+      <button type="button" data-ek="Komisyon: " data-ek-en="Commission: " data-en="Commission">Komisyon</button></div>
+    <div class="b-girdi b-uzun"><textarea id="b-ic" rows="4" placeholder="Mülk sahibi, anahtar, komisyon..." data-en-ph="Owner, keys, commission..."></textarea>
+      <button id="b-ic-mik" class="mik" type="button" aria-label="Notu söyle" data-en-aria="Say the note"></button></div>
+    <div id="b-not-durum" class="b-durum"></div>
+  </section>
+  <div id="b-bar"><div class="b-bar-ic"><div class="b-bar-metin"><strong id="b-bar-bas"></strong><span id="b-bar-alt"></span></div><button id="b-bar-ana" type="button"></button></div></div>
+</section>
+
+<section id="e-sonuc" class="gizli"><div class="kart sonuc-kart" id="sonuc-govde"></div></section>
+
+<section id="e-taslak" class="gizli bolum">
+  <div class="bolum-bas" data-bolum="taslak"></div>
+  <div id="taslak-bos" class="kart gizli"><p data-en="The listing text has not been created yet. It is written from the details, features and photos.">İlan metni henüz oluşturulmadı. Bilgiler, özellikler ve fotoğraflardan yazılır.</p>
+    <button id="b-taslak-olustur" type="button" data-en="Create the listing">İlanı oluştur</button></div>
+  <div id="taslak-dolu">
+    <div id="engel"></div>
+    <div class="kart ilan-kart" id="taslak-govde"></div>
+    <div class="kart duz-kart"><h2 data-en="Correction">Düzeltme</h2>
+      <div class="satir"><span class="duz-ipucu" style="flex:1" data-en="Say what to change, e.g. “remove the playground, add furnished”.">Neyi değiştireceğinizi söyleyin, örn. “çocuk parkını çıkar, eşyalı ekle”.</span>
+        <button id="b-duz-ses" class="mik" aria-label="Düzeltmeyi sesle söyle" data-en-aria="Say the correction"></button></div>
+      <div class="satir duz-yaz"><input type="text" id="duz-metin" placeholder="Ya da yazarak düzeltin" data-en-ph="Or type the correction" enterkeyhint="send">
+        <button id="b-duz-yaz" class="ikincil" type="button" data-en="Apply">Uygula</button></div>
+      <div id="duz-durum" class="kucuk"></div></div>
+    <div id="gonder-sonuc" class="gizli"></div>
+    <button id="b-yeniden-yaz" class="gizli"></button><button id="b-foto-ekle" class="gizli"></button>
+  </div>
+</section>
+
+</div>
+
+<div id="b-sayfa" class="gizli b-yalniz" role="dialog" aria-modal="true" aria-labelledby="b-sayfa-baslik"><div class="b-sayfa-ic">
+  <div class="b-sayfa-ust"><h2 id="b-sayfa-baslik"></h2><button id="b-sayfa-kapat" type="button" aria-label="Kapat" data-en-aria="Close"></button></div>
+  <div id="b-sayfa-govde"></div>
+</div></div>
+
+<div id="adim-alt" class="gizli">
+  <button id="b-geri" class="ikincil" data-en="Back">Geri</button>
+  <button id="b-ileri" data-en="Next">İleri</button>
+  <button id="b-gonder" class="ana gizli"><span class="etk" data-en="Send">Gönder</span></button>
+</div>
+
+<!-- PROTO: yetkisiz baglanti (jeton yok ya da gecersiz). Canlida duz "403 Yetkisiz" yerine partner sayfasi.
+     Uc tasarimda da aynidir; stil tasarim/partner.css, davranis app.js "PARTNER" bolumu. -->
+<section id="e-yetkisiz" class="gizli" aria-labelledby="yz-baslik">
+  <div class="yz-kapak">
+    <div class="yz-ust">
+      <a class="yz-logo" href="https://tekce.com" target="_blank" rel="noopener" aria-label="TEKCE"></a>
+      <div class="yz-dil" role="group" aria-label="Dil" data-en-aria="Language"><button id="yz-dil-tr" type="button" lang="tr">TR</button><button id="yz-dil-en" type="button" lang="en">EN</button></div>
+    </div>
+    <div class="yz-kapak-ic">
+      <p class="yz-kilit"><span class="yz-kilit-i" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg></span><span data-en="This page is for TEKCE partners only">Bu sayfa yalnızca TEKCE partnerlerine açık</span></p>
+      <h1 id="yz-baslik" data-en="Become a TEKCE partner">TEKCE iş ortağımız olun</h1>
+      <p class="yz-alt" data-en="Bring your clients; sell with 20 offices in 5 countries and 7,000+ directly contracted properties behind you.">Müşterinizi getirin; arkanızda 5 ülkede 20 ofis ve doğrudan sözleşmeli 7.000'den fazla mülkle satın.</p>
+      <a class="yz-kapak-dugme" href="#yz-form-kart" data-en="Apply now">Hemen başvurun</a>
+    </div>
+  </div>
+
+  <div class="yz-govde">
+    <dl class="yz-sayilar">
+      <div><dt data-en="countries">ülke</dt><dd>66</dd></div>
+      <div><dt data-en="partners">iş ortağı</dt><dd>158</dd></div>
+      <div><dt data-en="properties">mülk</dt><dd data-en="7,000+">7.000+</dd></div>
+      <div><dt data-en="languages">dil</dt><dd>30+</dd></div>
+    </dl>
+    <p class="yz-kaynak" data-en="Figures from tekce.com, December 2026.">Rakamlar tekce.com'dan, Aralık 2026.</p>
+
+    <h2 class="yz-h2" data-en="What you get">Neler kazanırsınız</h2>
+    <ul class="yz-artilar">
+      <li><span class="yz-i" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5M4 19h16"/><path d="M8 15l3.5-4 3 2.5L20 7"/></svg></span>
+        <div><strong data-en="Every client and commission in plain sight">Her müşteri ve komisyon gözünüzün önünde</strong><span data-en="Follow viewings, offers and your commission live in MyTEKCE.">Gösterimleri, teklifleri ve komisyonunuzu MyTEKCE'den anlık izleyin.</span></div></li>
+      <li><span class="yz-i" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-6 8 6v9H4z"/><path d="M10 20v-5h4v5"/></svg></span>
+        <div><strong data-en="A portfolio under your own brand">Kendi markanızla portföy</strong><span data-en="Share catalogues in 13 languages with your own logo and contact details.">13 dilde katalogları kendi logonuz ve iletişim bilgilerinizle paylaşın.</span></div></li>
+      <li><span class="yz-i" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg></span>
+        <div><strong data-en="We handle the rest">Gerisini biz üstleniriz</strong><span data-en="Legal process, after-sales and property management by TEKCE teams.">Hukuki süreç, satış sonrası ve mülk yönetimi TEKCE ekiplerinde.</span></div></li>
+    </ul>
+
+    <div class="yz-form-kart" id="yz-form-kart">
+      <form id="yz-form" novalidate>
+        <h2 class="yz-form-bas" data-en="Partner application">Partner başvurusu</h2>
+        <p class="yz-form-alt" data-en="Takes about two minutes. Our partner team will get back to you.">Yaklaşık iki dakika sürer. Partner ekibimiz size dönüş yapar.</p>
+
+        <div class="yz-alan" data-alan-ad="ad">
+          <label for="yz-ad" data-en="Full name">Ad soyad</label>
+          <input id="yz-ad" name="ad" type="text" autocomplete="name" autocapitalize="words" enterkeyhint="next" required aria-describedby="yz-ad-h">
+          <p class="yz-hata" id="yz-ad-h" aria-live="polite"></p>
+        </div>
+
+        <div class="yz-alan" data-alan-ad="tel">
+          <label for="yz-tel" data-en="Mobile phone">Cep telefonu</label>
+          <div class="yz-tel">
+            <div class="yz-kod-kap"><select id="yz-kod" name="kod" autocomplete="tel-country-code" aria-label="Ülke kodu" data-en-aria="Country code"></select><span class="yz-kod-gor" id="yz-kod-gor" aria-hidden="true"></span></div>
+            <input id="yz-tel" name="tel" type="tel" inputmode="tel" autocomplete="tel-national" enterkeyhint="next" required aria-describedby="yz-tel-h">
+          </div>
+          <p class="yz-hata" id="yz-tel-h" aria-live="polite"></p>
+        </div>
+
+        <div class="yz-alan" data-alan-ad="eposta">
+          <label for="yz-eposta" data-en="Email">E-posta</label>
+          <input id="yz-eposta" name="eposta" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" enterkeyhint="next" required aria-describedby="yz-eposta-h">
+          <p class="yz-hata" id="yz-eposta-h" aria-live="polite"></p>
+        </div>
+
+        <div class="yz-alan" data-alan-ad="ulke">
+          <label for="yz-ulke" data-en="Country you work in">Çalıştığınız ülke</label>
+          <div class="yz-secim"><select id="yz-ulke" name="ulke" autocomplete="country" required aria-describedby="yz-ulke-h"></select></div>
+          <p class="yz-hata" id="yz-ulke-h" aria-live="polite"></p>
+        </div>
+
+        <div class="yz-alan" data-alan-ad="not">
+          <label for="yz-not"><span data-en="Note">Not</span> <span class="yz-istege" data-en="(optional)">(isteğe bağlı)</span></label>
+          <textarea id="yz-not" name="not" rows="4" maxlength="500" data-en-ph="Your company, the regions you work in, your questions…" placeholder="Şirketiniz, çalıştığınız bölgeler, sorularınız…" aria-describedby="yz-not-say"></textarea>
+          <p class="yz-sayac" id="yz-not-say">0 / 500</p>
+        </div>
+
+        <div class="yz-alan yz-izin-alan" data-alan-ad="izin">
+          <label class="yz-izin"><input id="yz-izin" type="checkbox" required aria-describedby="yz-izin-h"><span class="yz-kutu" aria-hidden="true"></span>
+            <span data-en="I agree that TEKCE may process these details to evaluate my application and contact me.">Bilgilerimin başvurumu değerlendirmek ve benimle iletişime geçmek için TEKCE tarafından işlenmesini kabul ediyorum.</span></label>
+          <p class="yz-hata" id="yz-izin-h" aria-live="polite"></p>
+        </div>
+
+        <button id="yz-gonder" type="submit" class="yz-gonder"><span class="yz-donen" aria-hidden="true"></span><span class="yz-gonder-metin" data-en="Send application">Başvuruyu gönder</span></button>
+        <p class="yz-veya"><span data-en="Prefer email?">E-postayı mı tercih edersiniz?</span> <a href="mailto:partner@tekce.com">partner@tekce.com</a></p>
+      </form>
+
+      <div id="yz-tamam" class="yz-tamam gizli" tabindex="-1" role="status">
+        <span class="yz-tamam-i" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+        <h2 id="yz-tamam-bas"></h2>
+        <p id="yz-tamam-metin"></p>
+        <a class="yz-ikincil" href="https://tekce.com/corporate/partnership" target="_blank" rel="noopener" data-en="Read about the partner programme">Partner programını inceleyin</a>
+        <p class="yz-proto-not" data-en="Prototype: the application was not sent anywhere.">Prototip: başvuru hiçbir yere gönderilmedi.</p>
+      </div>
+    </div>
+
+    <h2 class="yz-h2" data-en="How it works">Nasıl işliyor</h2>
+    <ol class="yz-adimlar">
+      <li><strong data-en="Apply">Başvurun</strong><span data-en="Fill in the form; we review it.">Formu doldurun, inceleyelim.</span></li>
+      <li><strong data-en="Get onboarded">Tanışalım</strong><span data-en="A short training and onboarding.">Kısa bir eğitim ve tanışma.</span></li>
+      <li><strong data-en="Connect">Bağlanın</strong><span data-en="Your MyTEKCE account is opened.">MyTEKCE hesabınız açılır.</span></li>
+      <li><strong data-en="Sell">Satın</strong><span data-en="Register your first client and follow every step.">İlk müşterinizi kaydedin, her adımı izleyin.</span></li>
+    </ol>
+
+    <aside class="yz-danisman">
+      <strong data-en="Already a TEKCE partner?">Zaten TEKCE partneri misiniz?</strong>
+      <span data-en="Your link has expired or is incomplete. Open the voice listing again from MyTEKCE, or ask your TEKCE contact for a new link.">Bağlantınızın süresi dolmuş ya da eksik. Sesli ilanı MyTEKCE'den yeniden açın veya TEKCE'deki temsilcinizden yeni bağlantı isteyin.</span>
+    </aside>
+
+    <footer class="yz-alt-bilgi"><span class="yz-logo-k" aria-hidden="true"></span><span>© 2026 TEKCE · <a href="https://tekce.com" target="_blank" rel="noopener">tekce.com</a></span></footer>
+  </div>
+</section>
+
+</div></div>
+<script src="mock/mock-api.js?v=43"></script>
+<script src="tasarim/proto.js?v=43"></script>
+<script src="static/app.js?v=43"></script>
+</body>
+</html>
