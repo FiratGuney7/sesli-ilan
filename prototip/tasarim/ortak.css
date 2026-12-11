@@ -278,3 +278,6 @@ mark{background:#ffe066;color:inherit;padding:0 2px;border-radius:2px;box-shadow
 .ce-cip.var::before{content:"✓ "}
 /* alt cubuk kisa sayfalarda da ekranin dibinde */
 #uygulama{display:flex;flex-direction:column}#uygulama>*{flex-shrink:0}#sayfa{flex:1 0 auto}
+/* Gonderim oncesi alt tur sorusu (11 Ara 2026) */
+#uygulama .alt-tur-soru{margin:4px 0 6px}
+#uygulama .soru .alt-tur-soru{width:100%}

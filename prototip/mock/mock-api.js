@@ -84,8 +84,13 @@
     bina_kat_sayisi: { bina_kat_sayisi: 8 }, kat: { kat: 3 } };
   var SORU_TR = { ulke: "Mülk hangi ülkede?", il: "Hangi il ya da bölge?", ilce: "Hangi ilçe?", fiyat: "Satış fiyatı", para_birimi: "Para birimi",
     oda: "Kaç yatak odası var?", banyo: "Kaç banyo var?", brut_m2: "Kullanım alanı kaç metrekare?", arsa_m2: "Arsa kaç metrekare?",
-    binadaki_daire_sayisi: "Binada kaç daire var?", bina_kat_sayisi: "Bina kaç katlı?", kat: "Mülk binanın kaçıncı katında?" };
-  var SORU_SIRA = ["ulke", "il", "ilce", "fiyat", "para_birimi", "oda", "banyo", "brut_m2", "arsa_m2", "binadaki_daire_sayisi", "bina_kat_sayisi", "kat"];  // canlidaki sira
+    binadaki_daire_sayisi: "Binada kaç daire var?", bina_kat_sayisi: "Bina kaç katlı?", kat: "Mülk binanın kaçıncı katında?",
+    alt_tur: "Alt tür hangisi?" };
+  // PROTOTIP ONERISI (11 Ara 2026): alt tur baslangicta istege bagli, gondermeden once zorunlu (tekce.com alt ture gore filtreler).
+  // Alan degil, gezinin kendi bilgisi: alanlar listesinde gorunmez, kalan sorularda ve zorunlu listede en basta durur.
+  var SES_ALT = { Daire: "Ara kat", Ev: "Müstakil villa", Ticari: "Dükkan", Arsa: "Konut arsası" };
+  function zorunluListe(g) { return ["alt_tur"].concat(ZORUNLU[g.tur] || ZORUNLU.Daire); }
+  var SORU_SIRA = ["alt_tur", "ulke", "il", "ilce", "fiyat", "para_birimi", "oda", "banyo", "brut_m2", "arsa_m2", "binadaki_daire_sayisi", "bina_kat_sayisi", "kat"];  // canlidaki sira
   var SAYI = { fiyat: 1, oda: 1, banyo: 1, brut_m2: 1, arsa_m2: 1, binadaki_daire_sayisi: 1, balkon_sayisi: 1, kat: 1, bina_kat_sayisi: 1 };
   var ALAN_ADLARI = ["ulke", "il", "ilce", "mahalle", "havuz", "yapim_yili", "aidat", "fiyat", "para_birimi", "oda", "banyo", "brut_m2", "arsa_m2", "binadaki_daire_sayisi", "balkon_sayisi", "bina_kat_sayisi", "kat"];
   var PARA = ["EUR", "TRY", "USD", "GBP"];
@@ -120,8 +125,8 @@
   function kopya(o) { return JSON.parse(JSON.stringify(o)); }
   function alanlarGoster(g) { var a = {}; ALAN_ADLARI.forEach(function (n) { if (!bos(g.alanlar[n])) a[n] = g.alanlar[n]; }); return a; }
   function kalanSorular(g) {
-    var z = ZORUNLU[g.tur] || ZORUNLU.Daire;
-    return SORU_SIRA.filter(function (id) { return z.indexOf(id) >= 0 && bos(g.alanlar[id]); })
+    var z = zorunluListe(g);
+    return SORU_SIRA.filter(function (id) { return z.indexOf(id) >= 0 && (id === "alt_tur" ? bos(g.alt_tur) : bos(g.alanlar[id])); })
       .map(function (id) { return { id: id, metin: SORU_TR[id] }; });
   }
   function gorulenListe(g) { return GORULEN.filter(function (o) { return g.kare >= o.kare; }).map(function (o) { return { grup: o.grup, ad: o.ad }; }); }
@@ -275,7 +280,7 @@
       case "durum":
         // PROTOTIP ONERISI: gezi sirasinda zorunlu alanlar ve henuz yakalanmayanlar da doner (canli kontrol listesi icin).
         return [200, { alanlar: alanlarGoster(g), foto_sayi: g.foto, alt_sinir: ALT_SINIR, konum: g.konum, adres: g.adres, gorulen: gorulenListe(g), eksik_sira: [],
-          zorunlu: ZORUNLU[g.tur] || ZORUNLU.Daire, eksik_zorunlu: kalanSorular(g).map(function (s) { return s.id; }) }];
+          alt_tur: g.alt_tur || null, zorunlu: zorunluListe(g), eksik_zorunlu: kalanSorular(g).map(function (s) { return s.id; }) }];
       case "adres":
         if (veri) { if (!veri.metin || !String(veri.metin).trim()) return [200, { adres: null }]; g.adres = String(veri.metin).trim(); }
         else g.adres = ADRES_SES;
@@ -300,7 +305,9 @@
           ozellik_gruplari: kopya(GRUPLAR), ozellik_isaretli: kopya(g.secili), hatirlatma: kopya(HATIRLATMA), gorulen: gorulenListe(g) }];
       case "alan":
         if (!veri || !veri.alanlar || typeof veri.alanlar !== "object") return [400, { hata: "json gecersiz" }];
-        var gelen = veri.alanlar, adlar = Object.keys(gelen);
+        var gelen = veri.alanlar;
+        if ("alt_tur" in gelen) { g.alt_tur = bos(gelen.alt_tur) ? null : String(gelen.alt_tur); delete gelen.alt_tur; if (!Object.keys(gelen).length) { sakla(); return [200, { alanlar: alanlarGoster(g), alt_tur: g.alt_tur, kalan_sorular: kalanSorular(g) }]; } }
+        var adlar = Object.keys(gelen);
         if (!adlar.length) return [400, { hata: "alanlar bos" }];
         for (var i = 0; i < adlar.length; i++) {
           var n = adlar[i], v = gelen[n];
@@ -310,12 +317,13 @@
         }
         adlar.forEach(function (n) { var v = gelen[n]; g.alanlar[n] = bos(v) ? null : (SAYI[n] ? +v : v); });
         sakla();
-        return [200, { alanlar: alanlarGoster(g), kalan_sorular: kalanSorular(g) }];
+        return [200, { alanlar: alanlarGoster(g), alt_tur: g.alt_tur || null, kalan_sorular: kalanSorular(g) }];
       case "cevap":
         var soru = ara.get("soru"), c = SES_CEVAP[soru] || {};
+        if (soru === "alt_tur") g.alt_tur = SES_ALT[g.tur] || null;
         Object.keys(c).forEach(function (k) { g.alanlar[k] = c[k]; });
         sakla();
-        return [200, { alanlar: alanlarGoster(g), kalan_sorular: kalanSorular(g) }];
+        return [200, { alanlar: alanlarGoster(g), alt_tur: g.alt_tur || null, kalan_sorular: kalanSorular(g) }];
       case "ozellik":
         if (!veri || !Array.isArray(veri.secili)) return [400, { hata: "json gecersiz" }];
         g.secili = veri.secili.map(function (o) { return { grup: o.grup, ad: o.ad }; }); g.secimYapildi = true; sakla();

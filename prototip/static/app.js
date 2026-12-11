@@ -315,11 +315,11 @@
     var r = s.closest(".rozet"), oran = Math.min(1, S.foto / (S.altSinir || 20)); if (r) r.style.setProperty("--oran", oran);
     $("e-kayit").style.setProperty("--oran", oran);
   }
-  var ALAN_EN = { ulke: "Country", il: "Province", ilce: "District", mahalle: "Neighbourhood", fiyat: "Sale price", para_birimi: "Currency",
+  var ALAN_EN = { alt_tur: "Subtype", ulke: "Country", il: "Province", ilce: "District", mahalle: "Neighbourhood", fiyat: "Sale price", para_birimi: "Currency",
                   oda: "Bedrooms", banyo: "Bathrooms", brut_m2: "Gross m²", arsa_m2: "Plot m²", binadaki_daire_sayisi: "Flats in building",
                   balkon_sayisi: "Balconies", bina_kat_sayisi: "Building floors", kat: "Floor",
                   yapim_yili: "Year built", havuz: "Pool", aidat: "Service charge" };
-  var SORU_EN = { ulke: "Which country is the property in?", il: "Which province or region?", ilce: "Which district?",
+  var SORU_EN = { alt_tur: "Which subtype is it?", ulke: "Which country is the property in?", il: "Which province or region?", ilce: "Which district?",
                   fiyat: "Sale price", para_birimi: "Currency", oda: "How many bedrooms?", banyo: "How many bathrooms?",
                   brut_m2: "How many square metres is the living area?", arsa_m2: "How many square metres is the plot?",
                   binadaki_daire_sayisi: "How many flats are in the building?", bina_kat_sayisi: "How many floors does the building have?",
@@ -329,7 +329,7 @@
   // PROJECTS/CMS/PERI_ARAMA_F1/CMS_SINIFLAMALAR.json). Yalniz ekranda cevrilir; kaydedilen ve CMS'e giden ad Ingilizce kalir.
   var OZ_TR = {"Air Conditioning":"Klima","Airport (0-50 Km)":"Havalimanı (0-50 Km)","Airport (100+ Km)":"Havalimanı (100+ Km)","Airport (50-100 Km)":"Havalimanı (50-100 Km)","Apart Kitchen":"Ayrı Mutfak","Balcony":"Balkon","Barbeque":"Barbekü","Bars / Restaurants":"Bar / Restoran","Basketball Field":"Basketbol Sahası","Bathtub":"Küvet","Beach (0-500 M)":"Plaj (0-500 M)","Beach (1-5 Km)":"Plaj (1-5 Km)","Beach (500-1000 M)":"Plaj (500-1000 M)","Beach Front":"Sahile Sıfır","Beautiful Nature View":"Doğa Manzaralı","Blinds":"Panjur","Bus Station":"Otobüs Terminali","Car Park":"Açık Otopark","Car Park (Closed)":"Kapalı Otopark","Caretaker":"Kapıcı","Cellar":"Kiler","Central Heating":"Merkezi Isıtma Sistemi","City View":"Şehir Manzaralı","Communal Garden":"Ortak Bahçe","Communal Pool":"Yüzme Havuzu","Concierge Service":"Resepsiyon Hizmetleri","Dressing Room":"Giyinme Odası","EV Charge Station":"Elektrikli Araç Şarj İstasyonu","East":"Doğu","En-Suite Bathroom":"Ebeveyn Banyosu","Fan Coil":"Fancoil Ünitesi","Fireplace":"Şömine","Fitness":"Spor Salonu","Football Field":"Futbol Sahası","Forest View":"Orman Manzaralı","Furnished":"Mobilyalı","Game Room":"Oyun Odası","Gas Combi":"Doğalgaz","Generator":"Jeneratör","Geothermal":"Jeotermal","Golden Horn View":"Haliç Manzaralı","Golf View":"Golf Manzaralı","Heat Share Meter":"Isı Pay Ölçer","In A Complex":"Site İçinde","Kitchen Appliances":"Ankastre Set","Lake (1-5 Km)":"Göl (1-5 Km)","Lake View":"Göl Manzaralı","Laundry Room":"Çamaşır Odası","Lift":"Asansör","Metro":"Metro","Metrobus":"Metrobüs","Mountain View":"Dağ Manzaralı","North":"Kuzey","North-East":"Kuzey Doğu","North-West":"Kuzey Batı","Open-Plan Kitchen":"Amerikan Mutfak","Playground":"Çocuk Parkı","Private Garden":"Müstakil Bahçe","Private Pool":"Özel Yüzme Havuzu","Rental Management":"Kira ve Kiracı Yönetimi","SPA":"SPA","Satellite TV":"Merkezi Uydu Sistemi","Sauna":"Sauna","Sea (0-1 Km)":"Deniz (0-1 Km)","Sea (1-5 Km)":"Deniz (1-5 Km)","Sea Front":"Denize Sıfır","Sea View":"Deniz Manzaralı","Security 7/24":"7/24 Güvenlik","Security Camera":"Güvenlik Kamerası","Shower":"Duşakabin","Smart-Home System":"Akıllı Ev Sistemi","Social Club":"Sosyal Kulüp","Solar Energy":"Güneş Enerjisi","Solarium":"Solaryum","South":"Güney","South-East":"Güney Doğu","South-West":"Güney Batı","Storage Room":"Depo","Stores / Shopping Mall":"Mağaza ve Alışveriş Merkezi","Tennis Court":"Tenis Kortu","Terrace":"Teras","Train Station":"Tren İstasyonu","Turkish Bath":"Türk Hamamı","Underfloor Cooling":"Yerden Soğutma","Underfloor Heating":"Yerden Isıtma","Volleyball Field":"Voleybol Sahası","West":"Batı","Wheelchair Friendly":"Engelliye Uygun","White Goods":"Beyaz Eşya"};
   function ozAd(a) { return (DIL === "tr" && OZ_TR[a]) || a; }
-  var ALAN_ETIKET = { ulke: "Ülke", il: "İl", ilce: "İlçe", mahalle: "Mahalle", fiyat: "Satış fiyatı", para_birimi: "Para birimi",
+  var ALAN_ETIKET = { alt_tur: "Alt tür", ulke: "Ülke", il: "İl", ilce: "İlçe", mahalle: "Mahalle", fiyat: "Satış fiyatı", para_birimi: "Para birimi",
                       oda: "Oda", banyo: "Banyo", brut_m2: "Brüt m²",
                       arsa_m2: "Arsa m²", binadaki_daire_sayisi: "Binadaki daire", balkon_sayisi: "Balkon",
                       bina_kat_sayisi: "Bina kat sayısı", kat: "Bulunduğu kat",
@@ -346,7 +346,7 @@
     return String(v);
   }
   // Genelden ozele: once konum (ulke > il > ilce > mahalle), sonra bina, sonra mulkun kendisi, en son fiyat.
-  var ALAN_SIRA = ["ulke", "il", "ilce", "mahalle", "bina_kat_sayisi", "binadaki_daire_sayisi", "yapim_yili", "kat", "brut_m2", "arsa_m2", "oda", "banyo", "balkon_sayisi", "havuz", "fiyat", "aidat"];
+  var ALAN_SIRA = ["alt_tur", "ulke", "il", "ilce", "mahalle", "bina_kat_sayisi", "binadaki_daire_sayisi", "yapim_yili", "kat", "brut_m2", "arsa_m2", "oda", "banyo", "balkon_sayisi", "havuz", "fiyat", "aidat"];
   var ALAN_GRUP = [[4, "Konum", "Location"], [7, "Bina", "Building"], [14, "Mülk", "Property"], [16, "Fiyat", "Price"]];
   function aYakalananCiz(n) {
     var h = document.querySelector("#alanlar2") && document.querySelector("#alanlar2").previousElementSibling; if (!h) return;
@@ -1093,6 +1093,10 @@
       kutu.dataset.id = id;
       ad.appendChild(el("span", id === "fiyat" ? T("Satış fiyatı", "Sale price") : DIL === "tr" ? (S.soruMetin[id] || etiket(id)) : (SORU_EN[id] || etiket(id))));
       ad.appendChild(el("span", "", "isaret"));
+      if (id === "alt_tur") {
+        satir.appendChild(altTurSecici(function (v) { alanKaydet({ alt_tur: v }, kutu); }));
+        kutu.appendChild(ad); kutu.appendChild(satir); k.appendChild(kutu); return;
+      }
       var g = document.createElement("input");
       g.type = "text"; g.dataset.alan = id; g.setAttribute("enterkeyhint", "done");
       // iPhone sayi klavyesinde eksi yok: bulundugu kat bodrum (-1) yazilabilsin diye duz klavyeyle acilir.
@@ -1140,6 +1144,7 @@
       var id = kutu.dataset.id, eksik = S.kalan.indexOf(id) >= 0 || (id === "fiyat" && S.kalan.indexOf("para_birimi") >= 0);
       kutu.className = "soru " + (eksik ? "eksik" : "tamam");
       kutu.querySelector(".isaret").textContent = eksik ? "•" : "✓";
+      [].forEach.call(kutu.querySelectorAll(".alt-tur"), function (b) { var s = b.dataset.alt === S.altTur; b.classList.toggle("secili", s); b.setAttribute("aria-checked", s); });
       [].slice.call(kutu.querySelectorAll("[data-alan]")).forEach(function (g) {
         if (document.activeElement === g) return;
         var v = S.alanlar[g.dataset.alan];
@@ -1160,6 +1165,7 @@
   }
   function alanSonucu(d) {
     if (!d) return;
+    if ("alt_tur" in d) S.altTur = d.alt_tur || null;
     if (S.taslak) S.taslakEski = true;
     if (d.alanlar) alanlariCiz(d.alanlar);
     if (d.kalan_sorular) S.kalan = d.kalan_sorular.map(function (s) { return s.id; });
@@ -1527,6 +1533,18 @@
   }
   function bSayfaKapat() { var p = $("b-sayfa"); p.classList.remove("acik"); setTimeout(function () { if (!p.classList.contains("acik")) p.classList.add("gizli"); }, 220); }
   function bDuzenle(n) {
+    if (n === "alt_tur") {
+      var ma = el("div", "", "b-duzenle"), ha = el("div", "", "b-hata");
+      ma.appendChild(el("p", T("Alt tür hangisi?", "Which subtype is it?"), "b-soru"));
+      ma.appendChild(altTurSecici(function (v) {
+        ha.textContent = "";
+        bAlanYaz({ alt_tur: v }).then(function () { var s = bEksikAlanlar()[0]; if (s && s !== n) bDuzenle(s); else bSonEksik(); bCiz(); })
+          .catch(function (e) { ha.textContent = T("Kaydedilemedi: ", "Could not save: ") + e.message; });
+      }));
+      ma.appendChild(ha);
+      bSayfaAc(etiket(n), ma, "duzenle");
+      return;
+    }
     var a = S.alanlar || {}, m = el("div", "", "b-duzenle"), bos = bosMu(a[n]);
     var soru = n === "fiyat" ? T("Satış fiyatı nedir?", "What is the sale price?") : DIL === "tr" ? (S.soruMetin && S.soruMetin[n]) || etiket(n) : SORU_EN[n] || etiket(n);
     m.appendChild(el("p", soru, "b-soru"));
@@ -1790,7 +1808,7 @@
     k.textContent = ""; var ana = TURLER[$("tur").value];
     k.classList.toggle("gizli", !ana); if (!ana) return;
     var bas = el("p", "", "alt-tur-bas"); bas.id = k.id ? k.id + "-bas" : "alt-tur-bas-c";
-    bas.appendChild(el("span", T("Alt tür", "Subtype"))); bas.appendChild(el("span", T("isteğe bağlı", "optional"), "alt-tur-istege")); k.appendChild(bas);
+    bas.appendChild(el("span", T("Alt tür", "Subtype"))); bas.appendChild(el("span", T("şimdi ya da göndermeden önce", "now or before sending"), "alt-tur-istege")); k.appendChild(bas);
     var l = el("div", "", "alt-tur-liste"); l.setAttribute("role", "group"); l.setAttribute("aria-labelledby", bas.id);
     ana.alt.forEach(function (a) {
       var sec = S.altTur === a[0], b = el("button", T(a[0], a[1]), "alt-tur" + (sec ? " secili" : "")); b.type = "button";
@@ -1799,6 +1817,21 @@
       l.appendChild(b);
     });
     k.appendChild(l);
+  }
+  // Gonderim oncesi alt tur sorusu (A, B, C): tek dokunusla secilir ve hemen kaydedilir.
+  function altTurSecici(onSec) {
+    var ana = TURLER[S.tur || $("tur").value], l = el("div", "", "alt-tur-liste alt-tur-soru"); l.setAttribute("role", "radiogroup");
+    if (!ana) return l;
+    ana.alt.forEach(function (a) {
+      var sec = S.altTur === a[0], b = el("button", T(a[0], a[1]), "alt-tur" + (sec ? " secili" : "")); b.type = "button";
+      b.setAttribute("role", "radio"); b.setAttribute("aria-checked", sec); b.dataset.alt = a[0];
+      b.onclick = function () {
+        [].forEach.call(l.children, function (x) { x.classList.toggle("secili", x === b); x.setAttribute("aria-checked", x === b); });
+        onSec(a[0], b);
+      };
+      l.appendChild(b);
+    });
+    return l;
   }
   function turKutuCiz() {
     var k = $("tur-kutular"); if (!k) return; k.textContent = "";
@@ -2312,6 +2345,26 @@
     var kn = ek.length + (S.cBitirDurum === "bitti" && cFotoEksik() ? 1 : 0);
     cUstYazi(k, T("Eksik · " + kn + " kaldı", "Missing · " + kn + " left"));
     cBaslik(k, DIL === "tr" ? (C_SORU[id] || S.soruMetin[id] || etiket(id)) : (C_SORU_EN[id] || SORU_EN[id] || etiket(id)));
+    if (id === "alt_tur") {
+      var sc = altTurSecici(function (v) {
+        var once = { alt_tur: S.altTur };
+        cAlanYaz({ alt_tur: v }).then(function () { S.cOdak = null; S.cHata = null; cCiz(); bildir(T("Alt tür: ", "Subtype: ") + T(v, TUR_EN[v] || v), "iyi"); })
+          .catch(function (e) { S.altTur = once.alt_tur; cHataGoster(id, cHataMetni(e)); });
+      });
+      sc.setAttribute("aria-labelledby", "c-soru"); k.appendChild(sc);
+      var hc = el("p", S.cHata && S.cHata.id === id ? S.cHata.m : "", "c-hata"); hc.id = "c-hata"; hc.setAttribute("role", "status"); k.appendChild(hc);
+      k.appendChild(el("p", T("tekce.com'da alıcılar alt türe göre arar; seçilmezse ilan yalnız “Tümü” altında çıkar.", "On tekce.com buyers filter by subtype; without one the listing only shows under “All”."), "c-ipucu"));
+      S.cDok = { ana: { metin: T("Söyle", "Say it"), mik: id, fn: function (sp) {
+                   kisaKayit(sp, function (bl) {
+                     return govdeGonder("/api/gezi/" + S.gid + "/cevap?soru=alt_tur", bl).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+                       .then(function (d) { S.cKalanTaze = true; alanSonucu(d); if (!d.alt_tur) throw new Error("bos"); S.cHata = null; bildir(T("Anlaşılan: ", "Understood: ") + T(d.alt_tur, TUR_EN[d.alt_tur] || d.alt_tur), "iyi"); })
+                       .catch(function () { S.cHata = { id: id, m: T("Anlaşılamadı; listeden seçin.", "Not understood; pick from the list.") }; })
+                       .then(function () { setTimeout(cCiz, 0); });
+                   });
+                 } },
+                 ikinci: { metin: T("Sonra", "Later"), fn: function () { S.cAtla[id] = 1; cGit(null); } } };
+      return;
+    }
     var sat = el("div", "", "c-girdi-sat");
     var g = document.createElement("input"); g.id = "c-girdi"; g.type = "text"; g.className = "c-girdi"; g.dataset.odak = "girdi"; g.autocomplete = "off";
     g.setAttribute("aria-labelledby", "c-soru"); g.setAttribute("aria-describedby", "c-hata c-ipucu"); g.setAttribute("enterkeyhint", "done");
