@@ -156,15 +156,23 @@
     var s = String(g.alanlar.fiyat).replace(/\B(?=(\d{3})+(?!\d))/g, dil === "tr" ? "." : ",");
     return s + " " + (g.alanlar.para_birimi || "");
   }
+  // Kat konumu alt turleri baslikta "daire" olarak yazilir; TR basliklar her kelime buyuk harfle.
+  function turBaslik(g) {
+    var tur = g.alt_tur || ({ "Ev": "Ev", "Ticari": "İşyeri" })[g.tur] || g.tur;
+    return ({ "Bahçe katı": "Bahçe Katı Daire", "Ara kat": "Daire" })[tur] || tur.split(" ").map(function (w) { return w.charAt(0).toLocaleUpperCase("tr") + w.slice(1); }).join(" ");
+  }
+  // Metin icindeki tur adi (kucuk harf): alt tur degisince govdede de degistirilir.
+  function turMetin(g) { var t = turBaslik(g); return g.dil === "tr" ? t.toLocaleLowerCase("tr") : (TUR_EN_M[t] || t).toLowerCase(); }
   function taslakUret(g) {
-    var a = g.alanlar, tr = g.dil === "tr", tur = g.alt_tur || ({ "Ev": "Ev", "Ticari": "İşyeri" })[g.tur] || g.tur;
-    // Kat konumu alt turleri baslikta "daire" olarak yazilir; TR basliklar her kelime buyuk harfle.
-    tur = ({ "Bahçe katı": "Bahçe Katı Daire", "Ara kat": "Daire" })[tur] || tur.split(" ").map(function (w) { return w.charAt(0).toLocaleUpperCase("tr") + w.slice(1); }).join(" ");
-    var TUR_EN = { "Daire": "Apartment", "Villa": "Villa", "Arsa": "Plot of Land", "Dükkan": "Shop", "Penthouse": "Penthouse", "Müstakil Ev": "Detached House",
+    var a = g.alanlar, tr = g.dil === "tr", tur = turBaslik(g), TUR_EN = TUR_EN_M;
+    return taslakKur(g, a, tr, tur, TUR_EN);
+  }
+  var TUR_EN_M = { "Daire": "Apartment", "Villa": "Villa", "Arsa": "Plot of Land", "Dükkan": "Shop", "Penthouse": "Penthouse", "Müstakil Ev": "Detached House",
       "Ev": "House", "İşyeri": "Commercial Property", "Bahçe Katı Daire": "Ground Floor Apartment", "Dubleks": "Duplex", "Bungalov": "Bungalow",
       "Müstakil Villa": "Detached Villa", "İkiz Villa": "Semi-Detached Villa", "Sıra Ev": "Townhouse", "Malikane": "Mansion", "Şato": "Chateau", "Köy Evi": "Country House",
       "Bina": "Building", "Yalı": "Yali", "Bar": "Bar", "Fabrika": "Factory", "Restoran": "Restaurant", "İş Merkezi": "Business Centre", "Otel": "Hotel", "Ofis": "Office",
       "Kafe": "Cafe", "Tarla": "Farm Land", "Konut Arsası": "Residential Plot", "Ticari Arsa": "Commercial Plot", "İmarsız Arsa": "Undeveloped Land" };
+  function taslakKur(g, a, tr, tur, TUR_EN) {
     // oda sesten "3+1" metni, elle sayi olarak gelebilir (canlida ikisi de goruldu).
     var odaS = bos(a.oda) ? "" : (/\+/.test(String(a.oda)) ? String(a.oda) : a.oda + "+1");
     var odaN = bos(a.oda) ? null : parseInt(a.oda, 10);
@@ -306,7 +314,17 @@
       case "alan":
         if (!veri || !veri.alanlar || typeof veri.alanlar !== "object") return [400, { hata: "json gecersiz" }];
         var gelen = veri.alanlar;
-        if ("alt_tur" in gelen) { g.alt_tur = bos(gelen.alt_tur) ? null : String(gelen.alt_tur); delete gelen.alt_tur; if (!Object.keys(gelen).length) { sakla(); return [200, { alanlar: alanlarGoster(g), alt_tur: g.alt_tur, kalan_sorular: kalanSorular(g) }]; } }
+        if ("alt_tur" in gelen) {
+          var eskiTur = turMetin(g);
+          g.alt_tur = bos(gelen.alt_tur) ? null : String(gelen.alt_tur); delete gelen.alt_tur;
+          // PROTOTIP ONERISI: alt tur degisince baslik (h1, h2, SEO) hemen yeniden kurulur; govde metni olduğu gibi kalir.
+          if (!Object.keys(gelen).length) {
+            sakla();
+            var yb = g.bitti && g.alt_tur ? taslakUret(g) : null;
+            return [200, { alanlar: alanlarGoster(g), alt_tur: g.alt_tur, kalan_sorular: kalanSorular(g),
+              baslik: yb ? { h1: yb.h1, h2: yb.h2, seo_title: yb.seo_title, seo_description: yb.seo_description, eski_tur: eskiTur, yeni_tur: turMetin(g) } : undefined }];
+          }
+        }
         var adlar = Object.keys(gelen);
         if (!adlar.length) return [400, { hata: "alanlar bos" }];
         for (var i = 0; i < adlar.length; i++) {

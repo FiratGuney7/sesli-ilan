@@ -176,9 +176,10 @@
     document.documentElement.toggleAttribute("data-gonderildi", !!S.gonderildi);
     $("taslak-bos").classList.toggle("gizli", !!S.taslak);
     $("taslak-dolu").classList.toggle("gizli", !S.taslak);
+    // B ilan ekrani adimCiz'den once acik sayilir: A'nin metin adimindan B'ye gecince ilan bos kalmasin.
+    var oncekiB = S.bIlanAcik; S.bIlanAcik = bIlan;
     adimCiz();
-    if (degisti && !(bIlan && S.bIlanAcik)) kaydirBasa();
-    S.bIlanAcik = bIlan;
+    if (degisti && !(bIlan && oncekiB)) kaydirBasa();
     if (bIlan && !S.taslak && !S.bTaslakIstek) { S.bTaslakIstek = true; taslakGetir(false).then(function () { S.bTaslakIstek = false; }); }
   }
   function adimIsaret(ad) {
@@ -1169,6 +1170,17 @@
   function alanSonucu(d) {
     if (!d) return;
     if ("alt_tur" in d) S.altTur = d.alt_tur || null;
+    // Yalniz alt tur degistiyse baslik sunucudan hazir gelir: metin eskimis sayilmaz, baslik hemen degisir.
+    if (d.baslik && S.taslak) {
+      ["h1", "h2", "seo_title", "seo_description"].forEach(function (k) { if (d.baslik[k] !== undefined) S.taslak[k] = d.baslik[k]; });
+      var es = d.baslik.eski_tur, ye = d.baslik.yeni_tur;
+      if (es && ye && es !== ye) ["paragraflar", "one_cikan"].forEach(function (k) {
+        if (S.taslak[k]) S.taslak[k] = S.taslak[k].map(function (p) { return String(p).split(es).join(ye); });
+      });
+      if (d.alanlar) alanlariCiz(d.alanlar);
+      if (d.kalan_sorular) S.kalan = d.kalan_sorular.map(function (s) { return s.id; });
+      sorulariGuncelle(); taslakGovdeCiz(); return;
+    }
     if (S.taslak) S.taslakEski = true;
     if (d.alanlar) alanlariCiz(d.alanlar);
     if (d.kalan_sorular) S.kalan = d.kalan_sorular.map(function (s) { return s.id; });
