@@ -338,6 +338,7 @@
   function degerBicim(n, v, a) {
     a = a || S.alanlar || {};
     if (n === "fiyat") return sayiBicim(v) + (a.para_birimi ? " " + a.para_birimi : "");
+    if (n === "alt_tur") return T(v, TUR_EN[v] || v);
     if (n === "brut_m2" || n === "arsa_m2") return sayiBicim(v) + " m²";
     if (n === "ulke") return DIL === "tr" ? ({ Turkey: "Türkiye", Spain: "İspanya", Cyprus: "Kıbrıs" }[v] || v) : ({ "Türkiye": "Turkey" }[v] || v);
     if (n === "havuz") return T({ Ortak: "Ortak havuz", "Özel": "Özel havuz" }[v] || v, { Ortak: "Communal", "Özel": "Private" }[v] || v);
@@ -347,7 +348,7 @@
   }
   // Genelden ozele: once konum (ulke > il > ilce > mahalle), sonra bina, sonra mulkun kendisi, en son fiyat.
   var ALAN_SIRA = ["alt_tur", "ulke", "il", "ilce", "mahalle", "bina_kat_sayisi", "binadaki_daire_sayisi", "yapim_yili", "kat", "brut_m2", "arsa_m2", "oda", "banyo", "balkon_sayisi", "havuz", "fiyat", "aidat"];
-  var ALAN_GRUP = [[4, "Konum", "Location"], [7, "Bina", "Building"], [14, "Mülk", "Property"], [16, "Fiyat", "Price"]];
+  var ALAN_GRUP = [[1, "Mülk türü", "Property type"], [5, "Konum", "Location"], [8, "Bina", "Building"], [15, "Mülk", "Property"], [17, "Fiyat", "Price"]];
   function aYakalananCiz(n) {
     var h = document.querySelector("#alanlar2") && document.querySelector("#alanlar2").previousElementSibling; if (!h) return;
     var kart = h.parentNode;
@@ -1086,6 +1087,8 @@
       var id = s.id === "para_birimi" ? "fiyat" : s.id;
       if (S.sorulan.indexOf(id) < 0) S.sorulan.push(id);
     });
+    // Alt tur secilmis olsa da listede kalir: gezi sonunda degistirilebilsin.
+    if (TURLER[S.tur] && S.sorulan.indexOf("alt_tur") < 0) S.sorulan.unshift("alt_tur");
     var k = $("sorular"); k.textContent = "";
     $("k-sorular").classList.toggle("gizli", !S.sorulan.length);
     S.sorulan.forEach(function (id) {
@@ -1394,7 +1397,7 @@
   }
   function bCiz() {
     if (V() !== "b" || !$("b-ust")) return;
-    var t = S.taslak, a = S.alanlar || {}, d = bDurum(), k = $("b-ust"); k.textContent = ""; S.ifadeBulundu = false;
+    var t = S.taslak, a = Object.assign({}, S.alanlar || {}, S.altTur ? { alt_tur: S.altTur } : {}), d = bDurum(), k = $("b-ust"); k.textContent = ""; S.ifadeBulundu = false;
     // 1. fotograflar
     var kah = el("div", "", "b-kahraman");
     if (S.fotolar.length) { var im = document.createElement("img"); im.src = S.fotolar[0]; im.alt = ""; kah.appendChild(im); }
@@ -2449,13 +2452,22 @@
   function cDuyulanKart(k) {
     cUstYazi(k, T("Gezide duyulan ve konumdan gelen", "Heard on the visit or taken from the location"));
     cBaslik(k, T("Duyulanlar", "Heard details"));
-    var al = S.alanlar || {}, adlar = Object.keys(al).filter(function (n) { return n !== "para_birimi" && !bosMu(al[n]); }).sort(cSira), son = null, liste = null;
+    var al = Object.assign({}, S.alanlar || {}, S.altTur ? { alt_tur: S.altTur } : {}), adlar = Object.keys(al).filter(function (n) { return n !== "para_birimi" && !bosMu(al[n]); }).sort(cSira), son = null, liste = null;
     if (!adlar.length) k.appendChild(el("p", T("Henüz bilgi yok. Gezide söyledikleriniz burada görünür.", "Nothing yet. What you say on the visit shows up here."), "c-metin"));
     adlar.forEach(function (n) {
       var g = alanGrup(n);
       if (g !== son || !liste) { k.appendChild(el("h3", g ? T(g[1], g[2]) : T("Diğer", "Other"), "c-grup")); liste = el("ul", "", "c-satirlar"); k.appendChild(liste); son = g; }
       var li = el("li", "", "c-satir");
-      if (S.cDuzenle === n) li.appendChild(cSatirDuzenle(n));
+      if (S.cDuzenle === n && n === "alt_tur") {
+        var f = el("div", "", "c-sat-form"); f.appendChild(el("p", etiket(n), "c-etiket"));
+        f.appendChild(altTurSecici(function (v) {
+          cAlanYaz({ alt_tur: v }).then(function () { S.cDuzenle = null; bildir(T("Alt tür: ", "Subtype: ") + T(v, TUR_EN[v] || v), "iyi"); cCiz(); })
+            .catch(function (e2) { bildir(cHataMetni(e2), "kotu"); cCiz(); });
+        }));
+        var bt0 = el("div", "", "c-satir-d"); bt0.appendChild(cDug(T("Vazgeç", "Cancel"), "c-metin-d", null, function () { S.cDuzenle = null; cCiz(); })); f.appendChild(bt0);
+        li.appendChild(f);
+      }
+      else if (S.cDuzenle === n) li.appendChild(cSatirDuzenle(n));
       else if (n === "mahalle") {
         var d = el("div", "", "c-satir-ic"); d.appendChild(el("span", etiket(n), "c-satir-e")); d.appendChild(el("span", degerBicim(n, al[n], al), "c-satir-d"));
         d.appendChild(el("small", T("Adresten gelir; değiştirmek için ofis notundaki adresi düzeltin.", "Comes from the address; edit the address in the office note to change it."), "c-satir-not"));
