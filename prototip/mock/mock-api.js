@@ -66,6 +66,7 @@
     "Arsa": KONUM_Z.concat(FIYAT_Z, ["arsa_m2"]),
     "Dükkan": KONUM_Z.concat(FIYAT_Z, ["brut_m2", "kat"])
   };
+  ZORUNLU["Ev"] = ZORUNLU["Villa"]; ZORUNLU["Ticari"] = ZORUNLU["Dükkan"];  // PROTO: tekce.com ana turleri
   // Gezerken konusulan sesin her 20 sn'lik parcasindan "yakalanan" bilgiler (sira numarasina gore).
   var SES_SENARYO = {
     "Daire": [{ oda: "3+1", banyo: 2 }, { brut_m2: 145, balkon_sayisi: 2 }, { bina_kat_sayisi: 8, binadaki_daire_sayisi: 16, yapim_yili: 2018, aidat: "Aylık yaklaşık 4000 TRY" }],  // canli: oda sesten "2+1" metni; yapim_yili, aidat ham anahtarla gelir
@@ -75,6 +76,7 @@
     "Arsa": [{ arsa_m2: 1200 }],
     "Dükkan": [{ brut_m2: 90 }, { banyo: 1 }]
   };
+  SES_SENARYO["Ev"] = SES_SENARYO["Villa"]; SES_SENARYO["Ticari"] = SES_SENARYO["Dükkan"];
   // Sesle cevapta (mikrofon dugmesi) "anlasilan" deger.
   var SES_CEVAP = { ulke: { ulke: "Türkiye" }, il: { il: "Antalya" }, ilce: { ilce: "Konyaaltı" },
     fiyat: { fiyat: 285000, para_birimi: "EUR" }, para_birimi: { para_birimi: "EUR" }, oda: { oda: 3 }, banyo: { banyo: 2 },
@@ -150,8 +152,14 @@
     return s + " " + (g.alanlar.para_birimi || "");
   }
   function taslakUret(g) {
-    var a = g.alanlar, tr = g.dil === "tr", tur = g.tur;
-    var TUR_EN = { "Daire": "Apartment", "Villa": "Villa", "Arsa": "Plot of Land", "Dükkan": "Shop", "Penthouse": "Penthouse", "Müstakil Ev": "Detached House" };
+    var a = g.alanlar, tr = g.dil === "tr", tur = g.alt_tur || ({ "Ev": "Ev", "Ticari": "İşyeri" })[g.tur] || g.tur;
+    // Kat konumu alt turleri baslikta "daire" olarak yazilir; TR basliklar her kelime buyuk harfle.
+    tur = ({ "Bahçe katı": "Bahçe Katı Daire", "Ara kat": "Daire" })[tur] || tur.split(" ").map(function (w) { return w.charAt(0).toLocaleUpperCase("tr") + w.slice(1); }).join(" ");
+    var TUR_EN = { "Daire": "Apartment", "Villa": "Villa", "Arsa": "Plot of Land", "Dükkan": "Shop", "Penthouse": "Penthouse", "Müstakil Ev": "Detached House",
+      "Ev": "House", "İşyeri": "Commercial Property", "Bahçe Katı Daire": "Ground Floor Apartment", "Dubleks": "Duplex", "Bungalov": "Bungalow",
+      "Müstakil Villa": "Detached Villa", "İkiz Villa": "Semi-Detached Villa", "Sıra Ev": "Townhouse", "Malikane": "Mansion", "Şato": "Chateau", "Köy Evi": "Country House",
+      "Bina": "Building", "Yalı": "Yali", "Bar": "Bar", "Fabrika": "Factory", "Restoran": "Restaurant", "İş Merkezi": "Business Centre", "Otel": "Hotel", "Ofis": "Office",
+      "Kafe": "Cafe", "Tarla": "Farm Land", "Konut Arsası": "Residential Plot", "Ticari Arsa": "Commercial Plot", "İmarsız Arsa": "Undeveloped Land" };
     // oda sesten "3+1" metni, elle sayi olarak gelebilir (canlida ikisi de goruldu).
     var odaS = bos(a.oda) ? "" : (/\+/.test(String(a.oda)) ? String(a.oda) : a.oda + "+1");
     var odaN = bos(a.oda) ? null : parseInt(a.oda, 10);
@@ -165,7 +173,7 @@
       var ilIlce = [a.il, a.ilce].filter(Boolean).join(" ");
       h1 = (denizVar ? "Deniz Manzaralı " : "") + (site ? "Site İçinde " : "") + tur + (ilIlce ? ", " + ilIlce : "");
       h2 = (havuz ? "Ortak Havuzlu " : "") + (bos(a.oda) ? "" : odaN + " Odalı ") + "Satılık " + tur + (ilIlce ? ", " + ilIlce + (a.mahalle ? " " + a.mahalle.replace(/ Mahallesi$/, "") : "") : "");
-      p.push((a.mahalle ? a.mahalle.replace(/ Mahallesi$/, "") + " Mahallesi'nde" : "Bölgenin sevilen bir noktasında") + " yer alan bu " + tur.toLowerCase() + (bos(a.brut_m2) ? "" : ", " + a.brut_m2 + " m² brüt kullanım alanı") + (bos(a.oda) ? "" : " ve " + odaN + " yatak odası") + " sunuyor.");
+      p.push((a.mahalle ? a.mahalle.replace(/ Mahallesi$/, "") + " Mahallesi'nde" : "Bölgenin sevilen bir noktasında") + " yer alan bu " + tur.toLocaleLowerCase("tr") + (bos(a.brut_m2) ? "" : ", " + a.brut_m2 + " m² brüt kullanım alanı") + (bos(a.oda) ? "" : " ve " + odaN + " yatak odası") + " sunuyor.");
       if (!bos(a.kat)) p.push((a.bina_kat_sayisi ? a.bina_kat_sayisi + " katlı binanın " : "Binanın ") + a.kat + ". katında konumlanan daire, gün boyu ışık alıyor" + (denizVar ? " ve geniş deniz manzarasına sahip." : "."));
       p.push((havuz ? "Ortak yüzme havuzu, " : "") + (site ? "güvenlikli site yaşamı ve " : "") + "plaja, restoranlara ve alışveriş noktalarına yakınlığıyla hem oturum hem yatırım için uygun bir seçenek.");
       if (g.sizinti === "adres") p.push("Mülk 27. Sokak üzerinde, kolay ulaşılabilir bir konumda.");
@@ -214,14 +222,14 @@
       var acik = Object.keys(GEZILER).map(function (k) { return GEZILER[k]; })
         .filter(function (g) { return !g.gonderildi && simdi() - g.olusturma < ACIK_SAAT * 3600; })
         .sort(function (x, y) { return y.olusturma - x.olusturma; })[0];
-      return [200, { gezi: acik ? { gezi_id: acik.id, tur: acik.tur, olusturma: acik.olusturma, foto_sayi: acik.foto, alt_sinir: ALT_SINIR, adres: acik.adres } : null }];
+      return [200, { gezi: acik ? { gezi_id: acik.id, tur: acik.tur, alt_tur: acik.alt_tur || null, olusturma: acik.olusturma, foto_sayi: acik.foto, alt_sinir: ALT_SINIR, adres: acik.adres } : null }];
     }
     if (yol === "/api/gezi" && yontem === "POST") {
       if (govde.tur !== "json") return [400, { hata: "json gecersiz" }];
-      var tur = govde.veri.tur, dil = govde.veri.dil === "tr" ? "tr" : "en";
+      var tur = govde.veri.tur, altTur = govde.veri.alt_tur || null, dil = govde.veri.dil === "tr" ? "tr" : "en";
       if (!ZORUNLU[tur]) return [400, { hata: "alan gecersiz: tur" }];
       var id = yeniId();
-      GEZILER[id] = { id: id, tur: tur, dil: dil, olusturma: simdi(), foto: 0, ses: 0, video: 0, kare: 0, konum: null, adres: null,
+      GEZILER[id] = { id: id, tur: tur, alt_tur: altTur, dil: dil, olusturma: simdi(), foto: 0, ses: 0, video: 0, kare: 0, konum: null, adres: null,
         alanlar: {}, secili: [], ic: "", olaylar: [], bitti: false, gonderildi: false, sizinti: false, duzeltmeler: 0 };
       sakla();
       return [200, { gezi_id: id, dil: dil, alt_sinir: ALT_SINIR }];
@@ -239,7 +247,7 @@
       case "devam":
         if (g.gonderildi) return [409, { hata: "gezi gonderilmis" }];
         g.bitti = false; sakla();
-        return [200, { gezi_id: g.id, tur: g.tur, dil: g.dil, alt_sinir: ALT_SINIR, foto_sayi: g.foto, sonraki_ses: g.ses, sonraki_video: g.video,
+        return [200, { gezi_id: g.id, tur: g.tur, alt_tur: g.alt_tur || null, dil: g.dil, alt_sinir: ALT_SINIR, foto_sayi: g.foto, sonraki_ses: g.ses, sonraki_video: g.video,
           konum: g.konum, alanlar: alanlarGoster(g), adres: g.adres }];
       case "ses":
         var sira = +ara.get("sira") || 0;

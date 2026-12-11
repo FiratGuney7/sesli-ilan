@@ -44,8 +44,17 @@
     dilUygula();
     if (S) { izinKarti(); anaEkranCiz(); turKutuCiz(); if (S.ozGruplar) ozelliklerCiz(); adimCiz(); alanlariCiz(S.alanlar); if (S.taslak) taslakGovdeCiz(); if ($("a-soru-ozet")) sorulariGuncelle(); }
   }
-  var TUR_EN = { "Daire": "Apartment", "Villa": "Villa", "Arsa": "Land", "Dükkan": "Shop", "Penthouse": "Penthouse", "Müstakil Ev": "Detached house" };
-  var S = { gid: null, tur: null, altSinir: 0, foto: 0, konum: null, akis: null, sesAkisi: null, aktif: false,
+  // PROTO: tekce.com ile ayni tur agaci. Ana tur zorunlu, alt tur istege bagli.
+  var TURLER = {
+    "Daire": { en: "Apartment", ik: "daire", alt: [["Bahçe katı", "Ground floor"], ["Ara kat", "Middle floor"], ["Penthouse", "Penthouse"], ["Dubleks", "Duplex"]] },
+    "Ev": { en: "House", ik: "villa", alt: [["Bungalov", "Bungalow"], ["Müstakil villa", "Detached villa"], ["İkiz villa", "Semi-detached villa"], ["Sıra ev", "Townhouse"], ["Malikane", "Mansion"], ["Şato", "Chateau"], ["Köy evi", "Country house"], ["Bina", "Building"], ["Yalı", "Yali"]] },
+    "Ticari": { en: "Commercial", ik: "dukkan", alt: [["Dükkan", "Shop"], ["Bar", "Bar"], ["Fabrika", "Factory"], ["Restoran", "Restaurant"], ["İş merkezi", "Business centre"], ["Otel", "Hotel"], ["Ofis", "Office"], ["Kafe", "Cafe"]] },
+    "Arsa": { en: "Land", ik: "arsa", alt: [["Tarla", "Farm"], ["Konut arsası", "Residential"], ["Ticari arsa", "Commercial"], ["İmarsız arsa", "Undeveloped"]] }
+  };
+  var TUR_EN = { "Villa": "Villa", "Dükkan": "Shop", "Penthouse": "Penthouse", "Müstakil Ev": "Detached house" };  // eski kayitlar icin
+  Object.keys(TURLER).forEach(function (k) { TUR_EN[k] = TURLER[k].en; TURLER[k].alt.forEach(function (a) { TUR_EN[a[0]] = a[1]; }); });
+  function turAd(tur, alt) { var k = alt || tur || ""; return T(k, TUR_EN[k] || k); }
+  var S = { gid: null, tur: null, altTur: null, altSinir: 0, foto: 0, konum: null, akis: null, sesAkisi: null, aktif: false,
             kayicilar: [], sesSira: 0, vRec: null, vSira: 0, vBekleyen: null, wake: null, zamanlar: [],
             kareSayi: 0, kareTik: 0, kareEn: null, kareSonIz: null, kareZaman: null,
             kesinti: false, videoDevam: false, aciliyor: false, gizlendi: 0, adres: null,
@@ -770,14 +779,15 @@
   // ---------------------------------------------------------------- baslat / bitir
   function basla() {
     S.tur = $("tur").value;
+    if (!S.tur) { uyari(T("Önce mülk türünü seçin.", "Choose the property type first.")); var ilk = document.querySelector("#tur-kutular .tur-kutu, .c-tur"); if (ilk) ilk.focus(); return; }
     if (!JETON) { uyari(T("Bağlantıda jeton yok.", "The link has no access code.")); return; }
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { uyari(T("Bu tarayıcıda kamera yok ya da güvenli bağlantı (HTTPS) gerekli.", "This browser has no camera or needs a secure connection (HTTPS).")); return; }
     $("b-basla").disabled = true;
-    kameraAc().then(function () { izinKarti("kamera", true); izinKarti("mikrofon", true); konumIste(); return json("/api/gezi", { tur: S.tur, dil: DIL }); }).then(function (r) {
+    kameraAc().then(function () { izinKarti("kamera", true); izinKarti("mikrofon", true); konumIste(); return json("/api/gezi", { tur: S.tur, alt_tur: S.altTur || null, dil: DIL }); }).then(function (r) {
       if (!r.ok) throw new Error("gezi " + r.status);
       return r.json();
     }).then(function (d) {
-      kayitBaslat({ gezi_id: d.gezi_id, tur: S.tur, dil: d.dil, alt_sinir: d.alt_sinir, foto_sayi: 0, sonraki_ses: 0, sonraki_video: 0,
+      kayitBaslat({ gezi_id: d.gezi_id, tur: S.tur, alt_tur: S.altTur || null, dil: d.dil, alt_sinir: d.alt_sinir, foto_sayi: 0, sonraki_ses: 0, sonraki_video: 0,
                     konum: null, alanlar: {}, adres: null }, "acilis");
     }).catch(function (e) {
       $("b-basla").disabled = false;
@@ -788,7 +798,7 @@
   }
   function kayitBaslat(d, neden) {
     if (d.dil) dilSec(d.dil, false);
-    S.gid = d.gezi_id; S.tur = d.tur; S.altSinir = d.alt_sinir; S.foto = d.foto_sayi || 0; S.konum = d.konum || null;
+    S.gid = d.gezi_id; S.tur = d.tur; S.altTur = d.alt_tur || null; S.altSinir = d.alt_sinir; S.foto = d.foto_sayi || 0; S.konum = d.konum || null;
     S.sesSira = d.sonraki_ses || 0; S.vSira = d.sonraki_video || 0; S.aktif = true; S.kesinti = false; S.sesGecisOlc = 2;
     sayacCiz(); alanlariCiz(d.alanlar || {}); adresCiz(d.adres || null); konumCiz();
     // Ilan ekranindan "fotograf ekle" ile donulunce Bitir'in kapattigi dugmeler yeniden acilir
@@ -820,11 +830,11 @@
       if (!g || S.aktif) return;
       var saat = new Date(g.olusturma * 1000);
       var hhmm = ("0" + saat.getHours()).slice(-2) + ":" + ("0" + saat.getMinutes()).slice(-2);
-      $("devam-bilgi").textContent = T(g.tur + ", " + hhmm + " başladı, fotoğraf ", (TUR_EN[g.tur] || g.tur) + ", started " + hhmm + ", photos ") +
+      $("devam-bilgi").textContent = turAd(g.tur, g.alt_tur) + T(", " + hhmm + " başladı, fotoğraf ", ", started " + hhmm + ", photos ") +
         g.foto_sayi + " / " + g.alt_sinir + (g.adres ? ". " + g.adres : "");
       $("k-devam").classList.remove("gizli");
       $("b-devam").onclick = function () { devamEt(g); };
-      S.cAcikGezi = { tur: g.tur, saat: hhmm, foto: g.foto_sayi, sinir: g.alt_sinir, adres: g.adres || "" };
+      S.cAcikGezi = { tur: g.tur, alt: g.alt_tur || null, saat: hhmm, foto: g.foto_sayi, sinir: g.alt_sinir, adres: g.adres || "" };
       if (V() === "c") cCiz();
     }).catch(function () {});
   }
@@ -1771,14 +1781,33 @@
   $("b-dil-tr").onclick = function () { dilSec("tr", true); };
   $("b-dil-en").onclick = function () { dilSec("en", true); };
   // PROTO: mulk turu acilir liste yerine dokunulan kutular (gizli <select> app.js icin kalir).
-  var TUR_IKON = { "Daire": "daire", "Villa": "villa", "Arsa": "arsa", "Dükkan": "dukkan", "Penthouse": "penthouse", "Müstakil Ev": "ev" };
+  var TUR_IKON = { "Villa": "villa", "Dükkan": "dukkan", "Penthouse": "penthouse", "Müstakil Ev": "ev" };
+  Object.keys(TURLER).forEach(function (k) { TUR_IKON[k] = TURLER[k].ik; });
+  function turSecenek() { return [].slice.call($("tur").options).filter(function (o) { return o.value; }); }
+  function turSec(v) { if ($("tur").value !== v) S.altTur = null; $("tur").value = v; uyari(""); turKutuCiz(); }
+  // Ana tur secilince altinda alt turler: istege bagli, tek secim, ikinci dokunus kaldirir. Satir sarar (yana kaydirma yok).
+  function altTurCiz(k, onSecim) {
+    k.textContent = ""; var ana = TURLER[$("tur").value];
+    k.classList.toggle("gizli", !ana); if (!ana) return;
+    var bas = el("p", "", "alt-tur-bas"); bas.id = k.id ? k.id + "-bas" : "alt-tur-bas-c";
+    bas.appendChild(el("span", T("Alt tür", "Subtype"))); bas.appendChild(el("span", T("isteğe bağlı", "optional"), "alt-tur-istege")); k.appendChild(bas);
+    var l = el("div", "", "alt-tur-liste"); l.setAttribute("role", "group"); l.setAttribute("aria-labelledby", bas.id);
+    ana.alt.forEach(function (a) {
+      var sec = S.altTur === a[0], b = el("button", T(a[0], a[1]), "alt-tur" + (sec ? " secili" : "")); b.type = "button";
+      b.setAttribute("aria-pressed", sec); b.dataset.odak = "alt-" + a[0];
+      b.onclick = function () { S.altTur = sec ? null : a[0]; if (onSecim) onSecim(); else altTurCiz(k); var x = k.querySelector('[data-odak="alt-' + a[0] + '"]'); if (x) x.focus(); };
+      l.appendChild(b);
+    });
+    k.appendChild(l);
+  }
   function turKutuCiz() {
     var k = $("tur-kutular"); if (!k) return; k.textContent = "";
-    [].slice.call($("tur").options).forEach(function (o) {
+    if ($("alt-turler")) altTurCiz($("alt-turler"));
+    turSecenek().forEach(function (o) {
       var sec = o.value === $("tur").value, b = el("button", "", "tur-kutu" + (sec ? " secili" : ""));
       b.type = "button"; b.setAttribute("role", "radio"); b.setAttribute("aria-checked", sec);
       var i = el("span", "", "ti"); i.innerHTML = ikon(TUR_IKON[o.value]); b.appendChild(i); b.appendChild(el("span", T(o.value, TUR_EN[o.value] || o.value), "tad"));
-      b.onclick = function () { $("tur").value = o.value; turKutuCiz(); };
+      b.onclick = function () { turSec(o.value); };
       k.appendChild(b);
     });
   }
@@ -1972,8 +2001,8 @@
     var bekle = $("b-basla").disabled, dbekle = $("b-devam").disabled, ae = !$("ana-ekran").classList.contains("gizli");
     S.cDok = devam ? { ana: { metin: dbekle ? T("Kamera açılıyor…", "Opening the camera…") : T("Kaldığı yerden devam", "Continue where you left off"), ikon: "kamera", kapali: dbekle, fn: function () { $("b-devam").click(); } },
                        ikinci: { metin: T("Yeni gezi", "New visit"), fn: function () { $("b-yeni").click(); } } }
-                   : { ana: { metin: bekle ? T("Kamera açılıyor…", "Opening the camera…") : T("Geziyi başlat · ", "Start the visit · ") + T(tur, TUR_EN[tur] || tur), ikon: "kamera", kapali: bekle, fn: function () { basla(); } } };
-    cYenile(k, [DIL, devam, $("devam-bilgi").textContent, tur, ae, $("b-ana-ekran").classList.contains("gizli")].join("|"), function () {
+                   : { ana: { metin: bekle ? T("Kamera açılıyor…", "Opening the camera…") : (tur ? T("Geziyi başlat · ", "Start the visit · ") + turAd(tur, S.altTur) : T("Geziyi başlat", "Start the visit")), ikon: "kamera", kapali: bekle, fn: function () { basla(); } } };
+    cYenile(k, [DIL, devam, $("devam-bilgi").textContent, tur, S.altTur, ae, $("b-ana-ekran").classList.contains("gizli")].join("|"), function () {
       var odak = document.activeElement && k.contains(document.activeElement) && document.activeElement.dataset.odak;
       k.textContent = "";
       var bas = el("div", "", "c-giris-bas");
@@ -1987,7 +2016,7 @@
         var y = el("div"), h = el("h2", T("Yarım kalan gezi", "Unfinished visit")); h.id = "c-devam-bas"; y.appendChild(h);
         var ag = S.cAcikGezi;
         if (ag) {
-          y.appendChild(el("p", T(ag.tur + " · " + ag.saat + " başladı · " + ag.foto + " / " + ag.sinir + " fotoğraf", (TUR_EN[ag.tur] || ag.tur) + " · started " + ag.saat + " · " + ag.foto + " / " + ag.sinir + " photos")));
+          y.appendChild(el("p", turAd(ag.tur, ag.alt) + T(" · " + ag.saat + " başladı · " + ag.foto + " / " + ag.sinir + " fotoğraf", " · started " + ag.saat + " · " + ag.foto + " / " + ag.sinir + " photos")));
           if (ag.adres) y.appendChild(el("p", cAdresSira(ag.adres), "c-devam-adres"));
         } else y.appendChild(el("p", $("devam-bilgi").textContent));
         y.appendChild(el("p", T("Kayıt kaldığı yerden sürer; çekilen fotoğraflar ve söylenenler korunur.", "Recording picks up where it stopped; photos and everything said are kept."), "c-ipucu"));
@@ -1995,19 +2024,20 @@
       }
       var tl = el("h2", devam ? T("Ya da yeni gezi: mülk türü", "Or a new visit: property type") : T("Mülk türü", "Property type"), "c-bolum-bas"); tl.id = "c-tur-bas"; k.appendChild(tl);
       var g = el("div", "", "c-turler"); g.setAttribute("role", "radiogroup"); g.setAttribute("aria-labelledby", "c-tur-bas");
-      [].slice.call($("tur").options).forEach(function (o) {
+      turSecenek().forEach(function (o) {
         var sec = o.value === tur, b = el("button", "", "c-tur" + (sec ? " secili" : "")); b.type = "button";
         b.setAttribute("role", "radio"); b.setAttribute("aria-checked", sec); b.dataset.odak = "tur-" + o.value; b.tabIndex = sec ? 0 : -1;
         var i = el("span", "", "c-tur-ik"); i.innerHTML = ikon(TUR_IKON[o.value]); b.appendChild(i); b.appendChild(el("span", T(o.value, TUR_EN[o.value] || o.value), "c-tur-ad"));
-        b.onclick = function () { $("tur").value = o.value; turKutuCiz(); if (devam) $("b-yeni").click(); cCiz(); var x = k.querySelector('[data-odak="tur-' + o.value + '"]'); if (x) x.focus(); };
+        b.onclick = function () { turSec(o.value); if (devam) $("b-yeni").click(); cCiz(); var x = k.querySelector('[data-odak="tur-' + o.value + '"]'); if (x) x.focus(); };
         b.onkeydown = function (e) {
-          var l = [].slice.call($("tur").options), j = l.indexOf(o), n = e.key === "ArrowRight" || e.key === "ArrowDown" ? 1 : e.key === "ArrowLeft" || e.key === "ArrowUp" ? -1 : 0;
-          if (!n) return; e.preventDefault(); $("tur").value = l[(j + n + l.length) % l.length].value; turKutuCiz(); cCiz();
+          var l = turSecenek(), j = l.indexOf(o), n = e.key === "ArrowRight" || e.key === "ArrowDown" ? 1 : e.key === "ArrowLeft" || e.key === "ArrowUp" ? -1 : 0;
+          if (!n) return; e.preventDefault(); turSec(l[(j + n + l.length) % l.length].value); cCiz();
           var x = k.querySelector('[data-odak="tur-' + $("tur").value + '"]'); if (x) x.focus();
         };
         g.appendChild(b);
       });
       k.appendChild(g);
+      var at = el("div", "", "c-alt-turler"); altTurCiz(at, function () { cCiz(); }); k.appendChild(at);
       var ol = el("ol", "", "c-nasil");
       [[T("Gezin, söyleyin", "Walk and talk"), T("Fiyat, oda, metrekare, kat: duyduğumuz an ekranda belirir.", "Price, rooms, size, floor: it shows on screen the moment we hear it.")],
        [T("En az 5 fotoğraf", "At least 5 photos"), T("20 önerilir; dikey de olur.", "20 recommended; upright is fine.")],
@@ -2201,14 +2231,14 @@
     var k = $("c-kunye"), al = S.alanlar || {}, ek = cEksik(), aktif = cAktif(), hazir = cHazir();
     var yer = C_KONUM.filter(function (n) { return !bosMu(al[n]); }).map(function (n) { return degerBicim(n, al[n], al); });
     var foto = S.cBitirDurum === "bitti" && cFotoEksik();
-    var imza = [DIL, S.tur, yer.join(), ek.join(), S.cBitti.join(), aktif, hazir, foto, S.foto, !!S.ozGruplar, Object.keys(S.ozSecili || {}).length, !!S.taslak, S.taslak && S.taslak.sizinti, S.taslakEski].join("|");
+    var imza = [DIL, S.tur, S.altTur, yer.join(), ek.join(), S.cBitti.join(), aktif, hazir, foto, S.foto, !!S.ozGruplar, Object.keys(S.ozSecili || {}).length, !!S.taslak, S.taslak && S.taslak.sizinti, S.taslakEski].join("|");
     cYenile(k, imza, function () {
       var odak = document.activeElement && k.contains(document.activeElement) && document.activeElement.dataset.odak;
       k.textContent = ""; k.setAttribute("aria-label", T("Künye", "Checklist"));
       var ust = el("div", "", "c-kunye-ust");
       var ti = el("span", "", "c-kunye-ik"); ti.innerHTML = ikon(TUR_IKON[S.tur] || "daire"); ust.appendChild(ti);
       var yz = el("div", "", "c-kunye-yaz");
-      yz.appendChild(el("strong", T(S.tur || "", TUR_EN[S.tur] || S.tur || "")));
+      yz.appendChild(el("strong", turAd(S.tur, S.altTur)));
       yz.appendChild(el("span", yer.length ? yer.join(" › ") : T("Konum henüz yok", "No location yet"), "c-kunye-yer"));
       ust.appendChild(yz);
       var n = ek.length + (foto ? 1 : 0);

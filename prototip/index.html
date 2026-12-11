@@ -13,11 +13,11 @@
 <link rel="manifest" href="static/manifest.json">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;600;700;800&display=swap">
-<link rel="stylesheet" href="tasarim/ortak.css?v=45">
-<link rel="stylesheet" href="tasarim/a.css?v=45">
-<link rel="stylesheet" href="tasarim/b.css?v=45">
-<link rel="stylesheet" href="tasarim/c.css?v=45">
-<link rel="stylesheet" href="tasarim/partner.css?v=45">
+<link rel="stylesheet" href="tasarim/ortak.css?v=48">
+<link rel="stylesheet" href="tasarim/a.css?v=48">
+<link rel="stylesheet" href="tasarim/b.css?v=48">
+<link rel="stylesheet" href="tasarim/c.css?v=48">
+<link rel="stylesheet" href="tasarim/partner.css?v=48">
 </head>
 <body>
 <div id="telefon"><div id="uygulama">
@@ -65,9 +65,10 @@
   <div class="kart giris">
     <h2 data-en="What are you listing?">Hangi mülkü geziyorsunuz?</h2>
     <select id="tur" class="gizli" aria-hidden="true" tabindex="-1">
-      <option value="Daire" data-en="Apartment">Daire</option><option value="Villa" data-en="Villa">Villa</option><option value="Arsa" data-en="Land">Arsa</option><option value="Dükkan" data-en="Shop">Dükkan</option><option value="Penthouse" data-en="Penthouse">Penthouse</option><option value="Müstakil Ev" data-en="Detached house">Müstakil Ev</option>
+      <option value="" selected></option><option value="Daire" data-en="Apartment">Daire</option><option value="Ev" data-en="House">Ev</option><option value="Ticari" data-en="Commercial">Ticari</option><option value="Arsa" data-en="Land">Arsa</option>
     </select>
-    <div id="tur-kutular" role="radiogroup" aria-label="Mülk türü" data-en-aria="Property type"></div>
+    <div id="tur-kutular" role="radiogroup" aria-label="Mülk türü" data-en-aria="Property type" aria-required="true"></div>
+    <div id="alt-turler" class="gizli"></div>
     <ol class="nasil">
       <li><b data-en="Walk and talk.">Gezin ve konuşun.</b> <span data-en="The voice recording runs until Finish; say the price, rooms and floor out loud.">Ses kaydı Bitir'e kadar sürer; fiyatı, odaları, katı sesli söyleyin.</span></li>
       <li><b data-en="Take photos.">Fotoğraf çekin.</b> <span data-en="At least 5 are required, 20 are recommended. Upright is fine.">En az 5 gerekli, 20 önerilir. Dikey de olur.</span></li>
@@ -217,9 +218,9 @@
     </div>
     <div class="yz-kapak-ic">
       <p class="yz-kilit"><span class="yz-kilit-i" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg></span><span data-en="This listing upload page is open to TEKCE partners only">Bu ilan yükleme sayfası yalnızca TEKCE iş ortaklarına açıktır</span></p>
-      <h1 id="yz-baslik" data-en="Walk the property. The listing writes itself.">Mülkü gezin, ilan kendini yazsın.</h1>
-      <p class="yz-alt" data-en="With TEKCE Voice Listing, one property visit becomes one listing: you talk and take photos, and the details and listing text are prepared for you.">TEKCE Sesli İlan ile bir mülk gezisi tek bir ilana dönüşür: siz konuşup fotoğraf çekersiniz, bilgiler ve ilan metni sizin için hazırlanır.</p>
-      <a class="yz-kapak-dugme" href="#yz-form-kart" data-en="Become a TEKCE Partner">TEKCE İş Ortağı olun</a>
+      <h1 id="yz-baslik" data-en="TEKCE Voice Listing: one visit, one ready listing.">TEKCE Sesli İlan ile bir gezi, hazır bir ilan.</h1>
+      <p class="yz-alt" data-en="Walk the property, talk and take photos. The details and the listing text are prepared for you.">Mülkü gezin, konuşun, fotoğraf çekin. Bilgiler ve ilan metni sizin için hazırlanır.</p>
+      <a class="yz-kapak-dugme" href="#yz-form-kart" data-en="Become a TEKCE Partner">TEKCE İş Ortağı Olun</a>
     </div>
   </div>
 
@@ -317,8 +318,8 @@
 </section>
 
 </div></div>
-<script src="mock/mock-api.js?v=45"></script>
-<script src="tasarim/proto.js?v=45"></script>
-<script src="static/app.js?v=45"></script>
+<script src="mock/mock-api.js?v=48"></script>
+<script src="tasarim/proto.js?v=48"></script>
+<script src="static/app.js?v=48"></script>
 </body>
 </html>

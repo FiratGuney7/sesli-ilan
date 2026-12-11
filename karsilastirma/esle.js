@@ -78,16 +78,48 @@
   }
   function ad(e) { return (e.textContent || e.getAttribute("aria-label") || e.id || "").replace(/\s+/g, " ").trim().slice(0, 40); }
 
+  // ---------------------------------------------------------------- tur agaci
+  // Orijinalde 6 duz tur (acilir liste); yenide 4 ana tur (zorunlu) + istege bagli alt tur.
+  var ANA = ["Daire", "Ev", "Ticari", "Arsa"];
+  var ESKI_YENI = { "Daire": ["Daire", ""], "Penthouse": ["Daire", "Penthouse"], "Villa": ["Ev", "Müstakil villa"], "Müstakil Ev": ["Ev", ""], "Dükkan": ["Ticari", "Dükkan"], "Arsa": ["Arsa", ""] };
+  function yeniTurOku() {
+    var d = belge("yeni"), alt = d && d.querySelector(".alt-tur[aria-pressed=true]");
+    return [d ? d.getElementById("tur").value : "", alt ? alt.dataset.odak.slice(4) : ""];
+  }
+  function eskiyeCevir(t) {
+    if (t[0] === "Daire") return t[1] === "Penthouse" ? "Penthouse" : "Daire";
+    if (t[0] === "Ev") return /villa/.test(t[1]) ? "Villa" : "Müstakil Ev";
+    if (t[0] === "Ticari") return "Dükkan";
+    return t[0];
+  }
+  function yeniyeUygula(eskiDeger) {
+    var d = belge("yeni"), t = ESKI_YENI[eskiDeger]; if (!d || !t) return;
+    if (d.getElementById("tur").value !== t[0]) {
+      var l = [].slice.call(d.querySelectorAll("#tur-kutular .tur-kutu, .c-tur")).filter(gorunur), b = l[ANA.indexOf(t[0])];
+      if (b) b.click();
+    }
+    setTimeout(function () {
+      var acik = d.querySelector(".alt-tur[aria-pressed=true]"), hedef = t[1] && d.querySelector('.alt-tur[data-odak="alt-' + t[1] + '"]');
+      if (hedef && hedef !== acik) hedef.click(); else if (!t[1] && acik) acik.click();
+    }, 0);
+  }
+
   // ---------------------------------------------------------------- aktarma
   function tikla(k, e) {
     var hedef = obur(k), d = belge(hedef);
-    // Tur secimi: yenide kutular, orijinalde acilir liste.
-    if (e.closest(".tur-kutu")) {
+    // Tur secimi yenide (ana tur kutusu ya da alt tur) -> orijinaldeki acilir liste.
+    if (k === "yeni" && e.closest(".tur-kutu, .c-tur, .alt-tur")) {
       setTimeout(function () {
-        var deger = belge(k).getElementById("tur").value, s = d.getElementById("tur");
-        if (hedef === "eski") { s.value = deger; s.dispatchEvent(new Event("change", { bubbles: true })); }
-        yaz("Tür: " + deger + " → " + AD[hedef] + " da seçildi.");
-      }, 0);
+        var deger = eskiyeCevir(yeniTurOku()), s = d.getElementById("tur");
+        if (deger && s.value !== deger) { s.value = deger; s.dispatchEvent(new Event("change", { bubbles: true })); }
+        if (deger) yaz("Tür: orijinalde “" + deger + "” seçildi (orijinalde alt tür yok).");
+      }, 30);
+      return;
+    }
+    // Orijinalde baslatinca yenide tur bossa orijinaldeki tur uygulanir, sonra baslatilir.
+    if (k === "eski" && e.id === "b-basla") {
+      yeniyeUygula(belge("eski").getElementById("tur").value);
+      setTimeout(function () { var b = d.getElementById("b-basla"); if (b) b.click(); yaz("“" + ad(e) + "” → yeni tasarımda da yapıldı."); }, 40);
       return;
     }
     // Onay penceresine cevap (yalniz yeni tasarimda var).
@@ -105,6 +137,8 @@
         if (onay && !onay.classList.contains("gizli") && gorunur(onay)) {
           bekleyen = { e: k2, ad: ad(e) };
           yaz("Yeni tasarım önce onay soruyor (“" + ad(e) + "”). Orijinalde onay yok; “evet” deyince orada da yapılacak.", "yok");
+        } else if (k2 && k2.id === "b-basla" && !belge("yeni").getElementById("tur").value) {
+          yaz("Yeni tasarımda önce mülk türü seçilmeli; orijinal başlatılmadı.", "yok");
         } else if (k2) { k2.click(); yaz("“" + ad(e) + "” → orijinalde de yapıldı."); }
         else yaz("“" + ad(e) + "” yalnız yeni tasarımda var; orijinalde karşılığı yok.", "yok");
       }, 60);
@@ -157,9 +191,9 @@
         var e = ev.target;
         if (e.id === "tur") { // orijinaldeki acilir liste -> yenideki kutular
           if (olay !== "change") return;
-          var dy = belge("yeni"), i = e.selectedIndex, kutu = dy.querySelectorAll("#tur-kutular .tur-kutu")[i];
-          if (kutu) kutu.click(); else { var s = dy.getElementById("tur"); s.value = e.value; s.dispatchEvent(new Event("change", { bubbles: true })); }
-          yaz("Tür: " + e.value + " → yeni tasarımda da seçildi."); return;
+          yeniyeUygula(e.value);
+          var t = ESKI_YENI[e.value] || [e.value, ""];
+          yaz("Tür: " + e.value + " → yeni tasarımda " + t[0] + (t[1] ? " · " + t[1] : "") + " seçildi."); return;
         }
         if (/^(INPUT|TEXTAREA|SELECT)$/.test(e.tagName)) deger(k, e, olay);
       }, true);

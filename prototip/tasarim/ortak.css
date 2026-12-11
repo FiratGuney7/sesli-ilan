@@ -109,7 +109,15 @@ button.mik.bekliyor::after,.donen{content:"";display:inline-block;width:20px;hei
 @keyframes yukari{from{transform:translateY(40px);opacity:.4}}
 
 /* ------------------------------------------------ baslangic */
-#tur-kutular{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:4px 0 16px}
+#tur-kutular{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:4px 0 16px}
+/* Alt tur: ana turun altinda, istege bagli, satir sarar */
+#alt-turler{margin:-4px 0 20px}
+.c-alt-turler{margin:16px 0 4px}
+#uygulama .alt-tur-bas{display:flex;align-items:baseline;gap:8px;margin:0 0 8px;font-size:13px;font-weight:700;letter-spacing:.02em;color:#133461}
+#uygulama .alt-tur-istege{font-weight:400;color:#6b7686}
+#uygulama .alt-tur-liste{display:flex;flex-wrap:wrap;gap:8px}
+html #uygulama button.alt-tur{display:inline-flex;align-items:center;width:auto;min-height:38px;margin:0;padding:6px 14px;border-radius:999px!important;border:1.5px solid #d3dae4;background:#fff;color:#133461;font:inherit;font-size:14px;font-weight:600;letter-spacing:0;line-height:1.2;box-shadow:none}
+html #uygulama button.alt-tur.secili{background:#133461;border-color:#133461;color:#fff}
 .tur-kutu{display:flex;flex-direction:column;align-items:center;gap:6px;background:#fff;color:var(--lacivert);border:1.5px solid var(--cizgi);padding:12px 4px 10px;font-size:13px;min-height:84px}
 .tur-kutu .ti svg{width:30px;height:30px;display:block}
 .tur-kutu.secili{border-color:var(--lacivert);background:var(--mavi-acik);box-shadow:inset 0 0 0 1px var(--lacivert)}
