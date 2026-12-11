@@ -143,6 +143,12 @@ video{display:block;width:100%;aspect-ratio:3/4;max-height:44vh;object-fit:cover
 .deklansor{width:82px;height:82px;border-radius:50%!important;padding:0;display:flex;align-items:center;justify-content:center;background:var(--lacivert);box-shadow:0 0 0 5px #fff,0 0 0 7px var(--lacivert)}
 .deklansor .ikon-k svg{width:32px;height:32px;display:block}
 .deklansor .etk{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+/* Tum tasarimlarda: video ve deklansor yalniz ikon; yazi yalniz ekran okuyucuya kalir */
+html #b-video .etk,html #b-foto .etk{position:absolute;top:auto;left:auto;transform:none;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;opacity:0}
+html #b-video{justify-content:center}
+html #b-foto .ikon-k{display:block;opacity:1}
+html #b-foto .ikon-k svg{display:block;width:30px;height:30px}
+html[data-tasarim=a] #b-foto,html[data-tasarim=b] #b-foto{color:#133461}
 .kontrol-alt{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;color:var(--gri)}
 #kayit-durum:empty{display:none}
 #b-cekmece{display:none}

@@ -2800,7 +2800,7 @@
     $("yz-dil-tr").classList.toggle("secili", DIL === "tr"); $("yz-dil-en").classList.toggle("secili", DIL === "en");
     $("yz-dil-tr").setAttribute("aria-pressed", DIL === "tr"); $("yz-dil-en").setAttribute("aria-pressed", DIL === "en");
     if (!YZ.acik) return;
-    document.title = T("TEKCE iş ortağımız olun", "Become a TEKCE partner");
+    document.title = T("TEKCE Sesli İlan · İş ortaklarına özel", "TEKCE Voice Listing · Partners only");
     yzSecenekler();
     Object.keys(YZ_ALAN).forEach(yzAlanCiz);
     if (!YZ.gonderiliyor) $("yz-gonder").querySelector(".yz-gonder-metin").textContent = T("Başvuruyu gönder", "Send application");
